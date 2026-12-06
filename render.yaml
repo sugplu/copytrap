@@ -1,8 +1,12 @@
+# Free plan: no persistent disk. Quizzes saved in the app reset when the service
+# restarts (Render free services sleep after ~15 idle minutes). Bundled quizzes and
+# templates always come back. For permanent storage, switch to `plan: starter` and add
+# a disk mounted at /var/data/copytrap (paid).
 services:
   - type: web
     name: copytrap-canvas
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /healthz
     envVars:
       - key: COPYTRAP_CLOUD
@@ -10,8 +14,9 @@ services:
       - key: COPYTRAP_TEACHER_PASSWORD
         generateValue: true
       - key: COPYTRAP_DATA
-        value: /var/data/copytrap
-    disk:
-      name: copytrap-data
-      mountPath: /var/data/copytrap
-      sizeGB: 1
+        value: /tmp/copytrap
+      # Paste after setup so Canvas keeps working across restarts:
+      - key: COPYTRAP_LTI_PRIVATE_KEY
+        sync: false
+      - key: COPYTRAP_LTI_PLATFORMS
+        sync: false

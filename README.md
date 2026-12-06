@@ -99,3 +99,14 @@ open it in the builder and select "Make an editable copy". The server locks quiz
 - `web/builder.html` quiz builder, `tests/builder_check.mjs` (Claude)
 - `web/teacher.html`, `web/demo.html` (Agy)
 - `extension/` Chrome extension for Canvas quiz pages on school-managed browsers (started by Codex, finished by Agy)
+
+## Free cloud deploy (Render)
+
+1. render.com → **New → Blueprint** → pick this GitHub repo. `render.yaml` uses the **free** plan.
+2. Teacher password: Render → service → **Environment** → `COPYTRAP_TEACHER_PASSWORD`.
+3. Canvas: paste `https://<your-app>.onrender.com/api/lti/config.json` into Canvas **Admin → Developer Keys → + LTI Key → Paste JSON**, turn the key **On**, then add the app to a course with the Client ID.
+4. So Canvas keeps working after the free service sleeps/restarts, set in Render **Environment**:
+   - `COPYTRAP_LTI_PRIVATE_KEY`: output of `openssl genrsa 2048` (newlines may be written as `\n`).
+   - `COPYTRAP_LTI_PLATFORMS`: `[{"issuer":"https://canvas.instructure.com","client_id":"<Client ID>","deployment_id":"<Deployment ID>","key_set_url":"https://sso.canvaslms.com/api/lti/security/jwks","auth_login_url":"https://sso.canvaslms.com/api/lti/authorize_redirect"}]`
+
+Free-plan limit: quizzes created in the app are lost on restart (bundled quizzes and templates stay). Use `plan: starter` plus a disk for permanent storage.

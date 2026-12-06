@@ -78,6 +78,16 @@ def ensure_keys(data_dir):
     pub = os.path.join(key_dir, "public.pem")
     jwk_file = os.path.join(key_dir, "jwk.json")
 
+    env_key = os.environ.get("COPYTRAP_LTI_PRIVATE_KEY", "").replace("\\n", "\n").strip()
+    if env_key and not os.path.exists(priv):
+        # Hosts without a persistent disk: keep the same signing key across restarts.
+        with open(priv, "w", encoding="utf-8") as f:
+            f.write(env_key + "\n")
+        os.chmod(priv, 0o600)
+        for stale in (pub, jwk_file):
+            if os.path.exists(stale):
+                os.remove(stale)
+
     if os.path.exists(jwk_file):
         try:
             with open(jwk_file, encoding="utf-8") as f:
@@ -233,9 +243,20 @@ def load_platforms(data_dir):
     try:
         with open(_platforms_path(data_dir), encoding="utf-8") as f:
             rows = json.load(f)
-            return rows if isinstance(rows, list) else []
+            rows = rows if isinstance(rows, list) else []
     except (FileNotFoundError, ValueError):
-        return []
+        rows = []
+    # Platforms from COPYTRAP_LTI_PLATFORMS (JSON list) survive restarts on hosts without a disk.
+    try:
+        extra = json.loads(os.environ.get("COPYTRAP_LTI_PLATFORMS") or "[]")
+    except ValueError:
+        extra = []
+    for r in extra if isinstance(extra, list) else []:
+        if isinstance(r, dict) and r.get("issuer") and r.get("client_id"):
+            r = dict(r, issuer=str(r["issuer"]).strip().rstrip("/"))
+            if not any(x.get("issuer") == r["issuer"] and x.get("client_id") == r["client_id"] for x in rows):
+                rows.append(r)
+    return rows
 
 
 def save_platform(data_dir, entry):
