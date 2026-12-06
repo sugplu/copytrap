@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CopyTrap for Canvas</title><link rel="stylesheet" href="popup.css"><script defer src="popup.js"></script></head>
+<body><main>
+<header><span class="mark" aria-hidden="true">C</span><strong>CopyTrap</strong><span class="tag">Canvas</span></header>
+<h1>Quiz protection</h1>
+<p id="location">Checking the current tab…</p>
+<form id="setup" hidden>
+<label for="quizPicker">Saved quizzes on server</label>
+<select id="quizPicker" style="width:100%;padding:7px 8px;border:1px solid #9cafa4;border-radius:7px;background:#fff;font:inherit"><option value="">Loading quiz list…</option></select>
+<label for="quiz">CopyTrap quiz ID</label><input id="quiz" value="demo" list="quizSuggestions" required pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" spellcheck="false" autocomplete="off">
+<datalist id="quizSuggestions"></datalist>
+<label for="student">Participant alias</label><input id="student" required maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="alias-help">
+<small id="alias-help">This alias appears in the teacher’s tally.</small>
+<button id="connect" type="submit">Enable for this quiz</button>
+<button id="off" type="button" hidden>Turn off for this quiz</button>
+<details style="margin-top:14px;font-size:12px;color:#4e6357">
+<summary style="cursor:pointer">Server address (advanced)</summary>
+<label for="serverUrl" style="margin-top:8px">CopyTrap server URL</label>
+<input id="serverUrl" value="http://127.0.0.1:7410" spellcheck="false" autocomplete="off">
+<button id="saveServer" type="button" style="margin-top:8px;background:#fff;color:#17543c;border-color:#9cafa4">Save server URL</button>
+</details>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<footer><a href="https://dominares.org/" target="_blank" rel="noreferrer">Made by Dominares ↗</a></footer>
+</main></body></html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz</title>
+<style>
+  :root { --ink:#1c2430; --soft:#5b6675; --line:#d9dee5; --bg:#f5f6f8; --card:#fff; --brand:#0b5cad; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#2d3b45; color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:18px; font-weight:600; }
+  header p { margin:2px 0 0; font-size:13px; opacity:.8; }
+  .hdr-meta { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .hdr-pill { background:rgba(255,255,255,.14); padding:4px 10px; border-radius:999px; font-weight:600; font-variant-numeric:tabular-nums; }
+  main { max-width:760px; margin:0 auto; padding:18px 16px 60px; }
+  .progress-wrap { height:6px; background:#e2e6ec; border-radius:999px; overflow:hidden; margin-bottom:14px; }
+  .progress-fill { height:100%; width:0; background:var(--brand); transition:width .2s ease; }
+  .notice { background:#fff8e1; border:1px solid #ecd58a; border-radius:8px; padding:10px 14px; font-size:14px; margin-bottom:16px; }
+  section.q { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+  .q h2 { margin:0; padding:9px 14px; font-size:14px; background:#f0f2f5; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  .q h2 span { color:var(--soft); font-weight:400; }
+  .q .body { padding:14px; }
+  .q p { margin:0 0 10px; }
+  .q label { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-top:1px solid #eef0f3; cursor:pointer; }
+  .q label:hover { background:#f7f9fb; }
+  .q input { margin-top:5px; }
+  button { font:inherit; background:var(--brand); color:#fff; border:0; border-radius:6px; padding:10px 20px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #done { display:none; background:#e8f5ec; border:1px solid #9fd0ae; border-radius:8px; padding:14px; margin-top:14px; }
+  #gate { max-width:420px; margin:60px auto; background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px; }
+  #gate input { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:6px; margin:8px 0 14px; }
+  #gateError { color:#b91c1c; font-size:13px; margin:8px 0 0; }
+  #pauseOverlay { position:fixed; inset:0; background:rgba(15,23,42,.82); color:#fff; display:flex; align-items:center; justify-content:center; padding:24px; z-index:50; text-align:center; }
+  #pauseOverlay[hidden] { display:none; }
+  .pause-card { background:#1e293b; border:1px solid rgba(255,255,255,.15); border-radius:12px; padding:28px 32px; max-width:440px; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Quiz</h1><p id="who"></p></div>
+  <div class="hdr-meta">
+    <span class="hdr-pill" id="progressPill" hidden>0 / 0</span>
+    <span class="hdr-pill" id="timerPill" hidden>--:--</span>
+  </div>
+</header>
+
+<div id="gate" hidden>
+  <h2 style="margin-top:0">Start the quiz</h2>
+  <label for="name">Your name</label>
+  <input id="name" maxlength="80" autocomplete="name" placeholder="First and last name">
+  <button id="go">Start</button>
+  <p id="gateError" role="alert" hidden></p>
+</div>
+
+<div id="pauseOverlay" hidden role="alertdialog" aria-modal="true">
+  <div class="pause-card">
+    <h2 style="margin:0 0 8px" id="pauseHeading">Quiz paused</h2>
+    <p style="margin:0;opacity:.88" id="pauseText">Your teacher has paused this quiz. Your answers are saved safely.</p>
+  </div>
+</div>
+
+<main id="main" hidden data-ct-root>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+    <div class="progress-wrap" style="flex:1;margin:0"><div class="progress-fill" id="progressFill"></div></div>
+    <button type="button" id="viewModeBtn" style="padding:4px 10px;font-size:12px;background:#e2e8f0;color:#1c2430">One at a time</button>
+  </div>
+  <div class="notice" id="notice" hidden>This quiz is copy-protected. Copying, pasting and leaving this tab are recorded for your teacher.</div>
+  <div id="questions"></div>
+  <div id="stepBar" hidden style="display:flex;justify-content:space-between;align-items:center;margin:12px 0">
+    <button type="button" id="prevQBtn" style="background:#64748b">← Previous</button>
+    <span id="stepIndicator" style="font-size:13px;color:var(--soft);font-weight:600"></span>
+    <button type="button" id="nextQBtn">Next →</button>
+  </div>
+  <button id="submit">Submit quiz</button>
+  <p id="status" role="status"></p>
+  <div id="done" role="status">Submitted. You can close this tab.</div>
+</main>
+
+<script src="copytrap.js"></script>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var quizId = p.get("quiz") || "demo";
+  var student = (p.get("student") || "").trim();
+  var isLti = p.get("lti") === "1";
+  var totalQuestions = 0;
+  var activeStudent = "";
+  var submittedDone = false;
+  var singleMode = false;
+  var currentStep = 0;
+
+  function applyViewMode() {
+    var cards = document.querySelectorAll("[data-ct-q]");
+    var bar = document.getElementById("stepBar");
+    var btn = document.getElementById("viewModeBtn");
+    if (!singleMode || cards.length <= 1) {
+      cards.forEach(function (c) { c.hidden = false; });
+      bar.hidden = true;
+      btn.textContent = "One at a time";
+      return;
+    }
+    currentStep = Math.max(0, Math.min(currentStep, cards.length - 1));
+    cards.forEach(function (c, idx) { c.hidden = idx !== currentStep; });
+    bar.hidden = false;
+    document.getElementById("stepIndicator").textContent = "Question " + (currentStep + 1) + " of " + cards.length;
+    document.getElementById("prevQBtn").disabled = currentStep === 0;
+    document.getElementById("nextQBtn").disabled = currentStep === cards.length - 1;
+    btn.textContent = "Show all questions";
+  }
+
+  document.getElementById("viewModeBtn").addEventListener("click", function () {
+    singleMode = !singleMode;
+    applyViewMode();
+  });
+  document.getElementById("prevQBtn").addEventListener("click", function () {
+    if (currentStep > 0) { currentStep--; applyViewMode(); }
+  });
+  document.getElementById("nextQBtn").addEventListener("click", function () {
+    if (currentStep < totalQuestions - 1) { currentStep++; applyViewMode(); }
+  });
+
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  function seededShuffle(items, seedStr) {
+    var arr = items.slice();
+    var h = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    for (var j = arr.length - 1; j > 0; j--) {
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      var k = (h >>> 0) % (j + 1);
+      var tmp = arr[j]; arr[j] = arr[k]; arr[k] = tmp;
+    }
+    return arr;
+  }
+
+  function draftKey() { return "copytrap:draft:" + quizId + ":" + activeStudent; }
+
+  function updateProgress() {
+    var answered = 0;
+    document.querySelectorAll("[data-ct-q]").forEach(function (q) {
+      if (q.querySelector("input:checked")) answered++;
+    });
+    var pill = document.getElementById("progressPill");
+    pill.hidden = totalQuestions === 0;
+    pill.textContent = answered + " / " + totalQuestions;
+    document.getElementById("progressFill").style.width = totalQuestions ? Math.round((answered / totalQuestions) * 100) + "%" : "0%";
+  }
+
+  function saveDraft() {
+    if (!activeStudent || submittedDone) return;
+    try {
+      var map = {};
+      document.querySelectorAll("[data-ct-q]").forEach(function (q) {
+        var c = q.querySelector("input:checked");
+        if (c) map[q.dataset.ctQ] = c.closest("label").dataset.ctOpt;
+      });
+      localStorage.setItem(draftKey(), JSON.stringify(map));
+    } catch (e) {}
+    updateProgress();
+  }
+
+  function restoreDraft() {
+    try {
+      var raw = localStorage.getItem(draftKey());
+      if (!raw) return;
+      var map = JSON.parse(raw);
+      Object.keys(map).forEach(function (qid) {
+        var inp = document.querySelector('[data-ct-q="' + qid + '"] [data-ct-opt="' + map[qid] + '"] input');
+        if (inp) inp.checked = true;
+      });
+    } catch (e) {}
+    updateProgress();
+  }
+
+  function syncSession() {
+    if (submittedDone) return;
+    fetch("/api/session-status/" + encodeURIComponent(quizId), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (st) {
+        if (!st) return;
+        var overlay = document.getElementById("pauseOverlay");
+        if (st.status === "paused") {
+          document.getElementById("pauseHeading").textContent = "Quiz paused";
+          document.getElementById("pauseText").textContent = "Your teacher has paused this quiz. Your answers are saved safely.";
+          overlay.hidden = false;
+        } else if (st.status === "closed") {
+          document.getElementById("pauseHeading").textContent = "Quiz closed";
+          document.getElementById("pauseText").textContent = "Your teacher has closed submissions for this quiz.";
+          overlay.hidden = false;
+          document.getElementById("submit").disabled = true;
+        } else {
+          overlay.hidden = true;
+        }
+        var tp = document.getElementById("timerPill");
+        if (st.remainingSeconds !== null && st.remainingSeconds !== undefined) {
+          tp.hidden = false;
+          var m = Math.floor(st.remainingSeconds / 60);
+          var s = String(st.remainingSeconds % 60).padStart(2, "0");
+          tp.textContent = m + ":" + s;
+        } else {
+          tp.hidden = true;
+        }
+      }).catch(function () {});
+  }
+
+  function start(name) {
+    var gateErr = document.getElementById("gateError");
+    gateErr.hidden = true;
+    fetch("/api/quiz/" + encodeURIComponent(quizId) + "?student=" + encodeURIComponent(name))
+      .then(function (r) {
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "Quiz not found"); });
+        return r.json();
+      })
+      .then(function (quiz) {
+        activeStudent = name;
+        document.title = quiz.title;
+        document.getElementById("title").textContent = quiz.title;
+        document.getElementById("who").textContent = name + (isLti ? " · Canvas LTI" : "");
+        document.getElementById("notice").hidden = !quiz.notice;
+        var box = document.getElementById("questions");
+        box.innerHTML = "";
+        var list = quiz.shuffleQuestions ? seededShuffle(quiz.questions, quiz.id + "|" + name + "|q") : quiz.questions;
+        totalQuestions = list.length;
+        list.forEach(function (q, i) {
+          var s = document.createElement("section");
+          s.className = "q";
+          s.setAttribute("data-ct-q", q.id);
+          if (q.protect === false) s.setAttribute("data-ct-exempt", "");
+          else if (q.decoy) s.setAttribute("data-ct-decoy", q.decoy);
+          var opts = quiz.shuffleOptions ? seededShuffle(q.options, quiz.id + "|" + name + "|" + q.id) : q.options;
+          s.innerHTML = "<h2>Question " + (i + 1) + " <span>1 pt</span></h2><div class='body'><p data-ct-stem>" +
+            esc(q.stem) + "</p>" + opts.map(function (o) {
+              return "<label data-ct-opt='" + esc(o.key) + "'><input type='radio' name='" + esc(q.id) +
+                "'><span>" + esc(o.text) + "</span></label>";
+            }).join("") + "</div>";
+          box.appendChild(s);
+        });
+        document.getElementById("gate").hidden = true;
+        document.getElementById("main").hidden = false;
+        box.addEventListener("change", saveDraft);
+        restoreDraft();
+        applyViewMode();
+        CopyTrap.start({ quiz: quiz.id, student: name, api: "" });
+        syncSession();
+        setInterval(syncSession, 4000);
+      })
+      .catch(function (e) {
+        if (!document.getElementById("gate").hidden) {
+          gateErr.textContent = e.message;
+          gateErr.hidden = false;
+        } else {
+          document.getElementById("title").textContent = e.message;
+        }
+      });
+  }
+
+  var receipt = Array.from(crypto.getRandomValues(new Uint32Array(4)), function (n) {
+    return n.toString(16).padStart(8, "0");
+  }).join("");
+  document.getElementById("submit").addEventListener("click", async function () {
+    var button = this;
+    var status = document.getElementById("status");
+    var answers = Object.create(null);
+    var questions = Array.prototype.slice.call(document.querySelectorAll("[data-ct-q]"));
+    for (var qi = 0; qi < questions.length; qi++) {
+      var question = questions[qi];
+      var checked = question.querySelector("input:checked");
+      if (!checked) {
+        if (singleMode) { currentStep = qi; applyViewMode(); }
+        status.textContent = "Choose an answer for each question before submitting.";
+        question.querySelector("input").focus();
+        return;
+      }
+      answers[question.dataset.ctQ] = checked.closest("label").dataset.ctOpt;
+    }
+    var inputs = document.querySelectorAll("#questions input");
+    inputs.forEach(function (input) { input.disabled = true; });
+    button.disabled = true;
+    status.textContent = "Submitting…";
+    try {
+      var result = await fetch("/api/submit", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({quiz: quizId, student: activeStudent || document.getElementById("who").textContent,
+                              answers: answers, receipt: receipt})
+      });
+      var saved = await result.json();
+      if (!result.ok || saved.receipt !== receipt) throw new Error(saved.error || "Please retry.");
+      submittedDone = true;
+      try { localStorage.removeItem(draftKey()); } catch (e) {}
+      var done = document.getElementById("done");
+      done.textContent = (saved.score !== undefined)
+        ? "Submitted. Score: " + saved.score + " / " + saved.total + ". You can close this tab."
+        : "Submitted. You can close this tab.";
+      done.style.display = "block";
+      status.textContent = "";
+    } catch (err) {
+      status.textContent = err && err.message && err.message !== "Failed to fetch"
+        ? "Submission unconfirmed (" + err.message + "). Retry to confirm your answers."
+        : "Submission unconfirmed. Retry to confirm your answers.";
+      button.disabled = false;
+      // Preserve the same snapshot and receipt when a response is lost.
+    }
+  });
+
+  if (student) start(student);
+  else {
+    document.getElementById("gate").hidden = false;
+    document.getElementById("go").addEventListener("click", function () {
+      var n = document.getElementById("name").value.trim();
+      if (n) start(n);
+    });
+    document.getElementById("name").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") document.getElementById("go").click();
+    });
+  }
+})();
+</script>
+</body>
+</html>

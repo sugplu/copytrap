@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.DS_Store
+# build outputs (rebuild with macos/build_app.sh, macos/build_dmg.sh, extension/package_extension.sh)
+CopyTrap Classroom.app/
+dist/
+# runtime data and secrets
+data/
+events/
+*.jsonl
+.teacher_pass
+*.pem
+.env
+node_modules/

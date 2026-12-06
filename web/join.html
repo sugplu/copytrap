@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Quiz · CopyTrap</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #f4f6f9; color: #0f172a; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .card { width: 100%; max-width: 440px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 28px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .mark { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #1e293b, #2563eb); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+  p { margin: 0 0 18px; color: #64748b; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+  input { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  #code { text-transform: uppercase; letter-spacing: 0.16em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 800; text-align: center; }
+  button { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .info { margin-top: 14px; padding: 12px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 13px; color: #1e3a8a; }
+  .err { margin-top: 12px; color: #b91c1c; font-size: 13px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><span class="mark">CT</span><strong>CopyTrap Classroom</strong></div>
+  <h1>Join a quiz</h1>
+  <p>Enter the 6-character code shown on your teacher’s screen.</p>
+  <form id="joinForm">
+    <label for="code">Join code</label>
+    <input id="code" maxlength="10" autocomplete="off" spellcheck="false" placeholder="A7K9P2" required>
+    <label for="student">Your full name</label>
+    <input id="student" maxlength="80" autocomplete="name" placeholder="First and last name" required>
+    <button id="joinBtn" type="submit">Start Quiz</button>
+  </form>
+  <div id="quizPreview" class="info" hidden></div>
+  <div id="err" class="err" role="alert" hidden></div>
+</main>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var codeInput = document.getElementById("code");
+  var studentInput = document.getElementById("student");
+  var preview = document.getElementById("quizPreview");
+  var err = document.getElementById("err");
+  var btn = document.getElementById("joinBtn");
+  var resolvedQuiz = null;
+
+  function showErr(m) { err.hidden = !m; err.textContent = m || ""; }
+
+  async function lookup(rawCode) {
+    var clean = (rawCode || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (clean.length < 4) { preview.hidden = true; resolvedQuiz = null; return null; }
+    var res = await fetch("/api/join?code=" + encodeURIComponent(clean), { cache: "no-store" });
+    var data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Join code not found.");
+    resolvedQuiz = data;
+    preview.hidden = false;
+    preview.innerHTML = "<strong>" + data.title.replace(/</g, "&lt;") + "</strong> · " + data.questionCount + " questions" +
+      (data.status !== "open" ? " · Currently " + data.status : "");
+    return data;
+  }
+
+  var initialCode = p.get("code");
+  if (initialCode) {
+    codeInput.value = initialCode.toUpperCase();
+    lookup(initialCode).catch(function (e) { showErr(e.message); });
+  }
+
+  codeInput.addEventListener("input", function () {
+    showErr("");
+    if (this.value.replace(/[^a-zA-Z0-9]/g, "").length === 6) {
+      lookup(this.value).catch(function (e) { showErr(e.message); });
+    }
+  });
+
+  document.getElementById("joinForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    showErr("");
+    var name = studentInput.value.trim();
+    if (!name) return showErr("Enter your full name.");
+    btn.disabled = true;
+    try {
+      var info = resolvedQuiz || await lookup(codeInput.value);
+      if (!info) throw new Error("Enter the 6-character join code.");
+      if (info.status === "closed") throw new Error("Your teacher has closed submissions for this quiz.");
+      location.href = "/quiz.html?quiz=" + encodeURIComponent(info.quiz) + "&student=" + encodeURIComponent(name);
+    } catch (ex) {
+      showErr(ex.message);
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

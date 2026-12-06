@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CopyTrap — Quiz Builder</title>
+  <link rel="stylesheet" href="teacher.css">
+  <style>
+    .builder { max-width: 880px; margin: 0 auto; padding: 20px 20px 120px; display: grid; gap: 16px; }
+    .field { display: grid; gap: 4px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .field input[type=text], .field textarea, .q-card textarea, .q-card input[type=text], .q-card select, #pasteBox {
+      font: inherit; font-size: 14px; font-weight: 400; color: var(--text); width: 100%;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 44px; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid rgba(37, 99, 235, .35); outline-offset: 0; border-color: var(--primary); }
+    .meta-grid { display: grid; grid-template-columns: 1fr 220px; gap: 12px; }
+    @media (max-width: 640px) { .meta-grid { grid-template-columns: 1fr; } }
+    .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text); font-weight: 400; cursor: pointer; }
+    .check input { margin-top: 3px; }
+    .q-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-head .card-title { margin-right: auto; }
+    .icon-btn { border: 1px solid var(--border); background: #fff; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; color: var(--text-muted); font-size: 14px; line-height: 1; }
+    .icon-btn:hover { color: var(--text); border-color: #94a3b8; }
+    .icon-btn:disabled { opacity: .35; cursor: default; }
+    .opt-row, .decoy-row { display: grid; gap: 8px; align-items: center; margin-top: 6px; }
+    .opt-row { grid-template-columns: 22px 20px 1fr 28px; }
+    .opt-row .key { font-weight: 700; font-size: 13px; }
+    .opt-row.correct input[type=text] { border-color: #86efac; background: #f0fdf4; }
+    .decoy-row { grid-template-columns: 1fr 190px 28px; align-items: start; }
+    @media (max-width: 640px) { .decoy-row { grid-template-columns: 1fr 28px; } .decoy-row select { grid-column: 1; grid-row: 2; } }
+    .sub { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 2px; display: flex; align-items: center; gap: 8px; }
+    .sub .spacer { flex: 1; }
+    .hint { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; font-weight: 400; text-transform: none; letter-spacing: 0; }
+    .draft { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 8px; margin-top: 6px; }
+    .draft .decoy-row { margin-top: 0; }
+    .draft-bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--watch-fg); }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .savebar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; gap: 12px; z-index: 30; }
+    .savebar .msg { flex: 1; font-size: 13px; min-width: 0; }
+    .msg.ok { color: var(--low-fg); } .msg.bad { color: var(--high-fg); }
+    .problem { outline: 2px solid #fca5a5; border-radius: var(--radius); }
+    .add-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .links a { margin-right: 14px; font-size: 13px; }
+    select.input-sm { height: 30px; }
+    .note-banner { background: var(--watch-bg); color: var(--watch-fg); border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">CT</span>
+      <div>
+        <h1 class="brand-title">CopyTrap Quiz Builder</h1>
+        <div class="brand-sub" id="subtitle">Write the questions and the look-alikes students paste</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:6px;">
+        Quiz
+        <select id="quizPick" class="input-sm" aria-label="Quiz to edit"></select>
+      </label>
+      <button id="newBtn" class="btn" type="button">New quiz</button>
+      <a class="btn" href="/">Quiz library</a>
+      <a class="btn" href="canvas.html">Canvas Hub</a>
+      <a class="btn" id="dashLink" href="teacher.html">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="builder">
+    <div id="errorBanner" class="error-banner" hidden></div>
+    <div id="noteBanner" class="note-banner" hidden></div>
+
+    <section class="card">
+      <div class="card-body">
+        <div class="meta-grid">
+          <label class="field">Quiz title
+            <input type="text" id="title" maxlength="200" placeholder="Biology: Cells (Unit 3 Quiz)">
+          </label>
+          <label class="field">Quiz ID <span class="hint" style="display:inline">(goes in the link)</span>
+            <input type="text" id="quizId" maxlength="64" placeholder="cells-unit-3" spellcheck="false">
+          </label>
+        </div>
+        <label class="check" style="margin-top:12px">
+          <input type="checkbox" id="notice" checked>
+          <span>Tell students at the top of the quiz that copying, pasting and leaving the tab are recorded.
+            <span class="hint" style="display:block">Recommended. The notice does not say what a paste contains.</span></span>
+        </label>
+        <details style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">Classroom &amp; delivery settings (shuffle, timer, roster)</summary>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <div style="display:flex;gap:18px;flex-wrap:wrap">
+              <label class="check"><input type="checkbox" id="shuffleQuestions"><span>Shuffle question order per student</span></label>
+              <label class="check"><input type="checkbox" id="shuffleOptions"><span>Shuffle answer choices per student</span></label>
+              <label class="check"><input type="checkbox" id="showScore" checked><span>Show score after student submits</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:start">
+              <label class="field">Time limit (minutes)
+                <input type="text" id="timeLimitMinutes" inputmode="numeric" placeholder="0 = untimed">
+              </label>
+              <div>
+                <label class="check" style="margin-bottom:6px"><input type="checkbox" id="requireRoster"><span>Restrict entry to class roster names (one per line)</span></label>
+                <textarea id="rosterInput" rows="3" placeholder="Maya Patel&#10;Jordan Rivera&#10;Samira Chen" style="font-size:13px;width:100%;padding:8px;border:1px solid var(--border);border-radius:8px"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+        <div class="links" id="links" style="margin-top:12px" hidden>
+          <a id="studentLink" target="_blank" rel="noopener">Open student page ↗</a>
+          <a id="teacherLink" target="_blank" rel="noopener">Open dashboard ↗</a>
+          <a id="projectorLink" target="_blank" rel="noopener">Project join screen ↗</a>
+          <a id="qtiExportLink">Export Canvas QTI (.zip)</a>
+          <button class="btn btn-sm" id="copyLinkBtn" type="button">Copy student link</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="questions" style="display:grid;gap:16px"></div>
+
+    <section class="card">
+      <div class="card-body">
+        <div class="add-row" style="align-items:center">
+          <button id="addBtn" class="btn btn-primary" type="button">+ Add question</button>
+          <button id="pasteToggle" class="btn" type="button">Paste questions from a document</button>
+          <label class="btn" style="margin:0">Import Canvas QTI (.zip / .xml) or CSV<input id="qtiFileInput" type="file" accept=".zip,.xml,.csv,.json" hidden></label>
+          <button id="batchDraftBtn" class="btn" type="button">Draft look-alikes for all</button>
+          <span id="batchMsg" class="muted" style="font-size:12px"></span>
+        </div>
+        <div id="pastePanel" hidden style="margin-top:12px">
+          <p class="hint" style="margin-bottom:6px">One question per block. Choices start with a letter, and an “Answer:” line marks the right one. Example:<br>
+            <code>1. Which planet is closest to the sun?<br>A) Venus<br>B) Mercury<br>C) Mars<br>Answer: B</code></p>
+          <textarea id="pasteBox" rows="8" placeholder="Paste questions here"></textarea>
+          <div class="add-row" style="margin-top:8px;align-items:center">
+            <button id="pasteAdd" class="btn btn-primary" type="button">Add these questions</button>
+            <span class="muted" id="pasteMsg" style="font-size:13px"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="savebar">
+    <div class="msg muted" id="saveMsg">No changes yet.</div>
+    <span class="muted" id="coverage" style="font-size:12px;white-space:nowrap"></span>
+    <button id="saveBtn" class="btn btn-primary" type="button">Save quiz</button>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var LETTERS = "ABCDEFGH";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = null;       // { id, title, notice, questions, isNew, readOnly }
+  var dirty = false;
+  var uid = 0;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function slug(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+  }
+  function blankQuestion() {
+    return { _k: ++uid, id: "", stem: "", answer: "", protect: true, decoys: [],
+             options: [0, 1, 2, 3].map(function (i) { return { key: LETTERS[i], text: "" }; }) };
+  }
+  function blankQuiz() {
+    return { id: "", title: "", notice: true, shuffleQuestions: false, shuffleOptions: false, showScore: true, timeLimitMinutes: 0, requireRoster: false, roster: [], isNew: true, readOnly: false, idTouched: false, questions: [blankQuestion()] };
+  }
+  function adopt(quiz, extra) {
+    var s = {
+      id: quiz.id || "", title: quiz.title || "", notice: quiz.notice !== false,
+      shuffleQuestions: !!quiz.shuffleQuestions, shuffleOptions: !!quiz.shuffleOptions,
+      showScore: quiz.showScore !== false, timeLimitMinutes: Number(quiz.timeLimitMinutes || 0),
+      requireRoster: !!quiz.requireRoster, roster: Array.isArray(quiz.roster) ? quiz.roster.slice() : [],
+      isNew: false, readOnly: false, idTouched: true
+    };
+    s.questions = (quiz.questions || []).map(function (q) {
+      return { _k: ++uid, id: q.id || "", stem: q.stem || "", answer: q.answer || "", protect: q.protect !== false,
+               options: (q.options || []).map(function (o) { return { key: o.key, text: o.text }; }),
+               decoys: (q.decoys || []).map(function (d) { return { text: d.text, trap: d.trap }; }) };
+    });
+    for (var k in extra) s[k] = extra[k];
+    return s;
+  }
+
+  function setMsg(text, kind) {
+    var m = $("saveMsg"); m.textContent = text; m.className = "msg " + (kind || "muted");
+  }
+  function touch() {
+    dirty = true;
+    setMsg("Unsaved changes.", "muted");
+    coverage();
+  }
+  function showError(text) { var b = $("errorBanner"); b.hidden = !text; b.textContent = text || ""; }
+  function showNote(html) { var b = $("noteBanner"); b.hidden = !html; b.innerHTML = html || ""; }
+
+  function coverage() {
+    var total = state.questions.length, covered = 0, exempt = 0;
+    state.questions.forEach(function (q) {
+      if (!q.protect) exempt++;
+      else if (q.decoys.some(function (d) { return d.text.trim() && !d.draft; })) covered++;
+    });
+    $("coverage").textContent = covered + " of " + total + " with a look-alike" + (exempt ? " · " + exempt + " exempt" : "");
+  }
+
+  /* ---------- drawing ---------- */
+
+  function statusBadge(q) {
+    if (!q.protect) return '<span class="badge badge-neutral">Exempt: pastes as written</span>';
+    var ready = q.decoys.filter(function (d) { return d.text.trim() && !d.draft; }).length;
+    var drafts = q.decoys.filter(function (d) { return d.draft; }).length;
+    if (drafts) return '<span class="badge badge-watch">' + drafts + ' draft' + (drafts > 1 ? 's' : '') + ' to read</span>';
+    if (ready) return '<span class="badge badge-low">' + ready + ' look-alike' + (ready > 1 ? 's' : '') + '</span>';
+    return '<span class="badge badge-watch">No look-alike: pastes scrambled</span>';
+  }
+
+  function trapSelect(q, d, di) {
+    var opts = q.options.filter(function (o) { return o.key !== q.answer; }).map(function (o) {
+      var label = o.key + ") " + (o.text.length > 28 ? o.text.slice(0, 27) + "…" : o.text);
+      return '<option value="' + o.key + '"' + (o.key === d.trap ? " selected" : "") + ">Leads to " + esc(label) + "</option>";
+    }).join("");
+    var missing = !q.options.some(function (o) { return o.key === d.trap && o.key !== q.answer; });
+    return '<select data-f="trap" data-d="' + di + '" aria-label="Wrong choice this look-alike leads to">' +
+      (missing ? '<option value="" selected>Pick the choice it leads to</option>' : "") + opts + "</select>";
+  }
+
+  function drawQuestion(q, i) {
+    var n = state.questions.length;
+    var html = '<div class="card-header q-head">' +
+      '<h2 class="card-title">Question ' + (i + 1) + '</h2>' + statusBadge(q) +
+      '<button class="icon-btn" data-a="up" title="Move up" aria-label="Move question up"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+      '<button class="icon-btn" data-a="down" title="Move down" aria-label="Move question down"' + (i === n - 1 ? " disabled" : "") + '>↓</button>' +
+      '<button class="icon-btn" data-a="del" title="Delete question" aria-label="Delete question"' + (n === 1 ? " disabled" : "") + '>✕</button>' +
+      '</div><div class="card-body">' +
+      '<textarea data-f="stem" rows="2" placeholder="The question as students see it" aria-label="Question text">' + esc(q.stem) + '</textarea>' +
+      '<div class="sub">Answer choices <span class="hint">select the correct one</span></div>';
+    q.options.forEach(function (o, oi) {
+      html += '<div class="opt-row' + (o.key === q.answer ? " correct" : "") + '">' +
+        '<input type="radio" name="ans' + q._k + '" data-f="answer" value="' + o.key + '"' + (o.key === q.answer ? " checked" : "") + ' aria-label="' + o.key + ' is correct">' +
+        '<span class="key">' + o.key + '</span>' +
+        '<input type="text" data-f="opt" data-o="' + oi + '" value="' + esc(o.text) + '" maxlength="500" placeholder="Choice ' + o.key + '" aria-label="Choice ' + o.key + '">' +
+        '<button class="icon-btn" data-a="delopt" data-o="' + oi + '" title="Remove choice" aria-label="Remove choice ' + o.key + '"' + (q.options.length <= 2 ? " disabled" : "") + '>✕</button></div>';
+    });
+    if (q.options.length < 8) html += '<button class="btn btn-sm" data-a="addopt" type="button" style="margin-top:8px">+ Choice</button>';
+
+    html += '<div class="sub">Look-alike questions<span class="spacer"></span>' +
+      '<label class="check" style="font-size:12px;text-transform:none;letter-spacing:0"><input type="checkbox" data-f="exempt"' + (q.protect ? "" : " checked") + '> Exempt (let students copy this one)</label></div>';
+    if (q.protect) {
+      html += '<p class="hint">What a student pastes instead of the question: the same choices, but the right answer is one of the wrong choices above. Each student gets one, always the same one.</p>';
+      q.decoys.forEach(function (d, di) {
+        var row = '<div class="decoy-row">' +
+          '<textarea data-f="decoy" data-d="' + di + '" rows="2" placeholder="A question on the same topic with a different right answer" aria-label="Look-alike question">' + esc(d.text) + '</textarea>' +
+          trapSelect(q, d, di) +
+          '<button class="icon-btn" data-a="deldecoy" data-d="' + di + '" title="Remove look-alike" aria-label="Remove look-alike">✕</button></div>';
+        html += d.draft
+          ? '<div class="draft">' + row + '<div class="draft-bar"><span>AI draft. Read it and check that its answer really is the choice shown.</span>' +
+            '<button class="btn btn-sm" data-a="approve" data-d="' + di + '" type="button">I read it, use it</button></div></div>'
+          : row;
+      });
+      html += '<div class="add-row" style="margin-top:8px;align-items:center">' +
+        (q.decoys.length < 6 ? '<button class="btn btn-sm" data-a="adddecoy" type="button">+ Look-alike</button>' +
+          '<button class="btn btn-sm" data-a="draft" type="button">Draft with AI</button>' +
+          '<button class="btn btn-sm" data-a="draft-offline" type="button">Template draft</button>' : "") +
+        '<span class="muted" data-r="draftmsg" style="font-size:12px"></span></div>';
+    } else {
+      html += '<p class="hint">Copies of this question paste exactly as written and are not counted. Use this for a student who needs a reader or translator.</p>';
+    }
+    return html + "</div>";
+  }
+
+  function draw(focusKey) {
+    var box = $("questions");
+    box.innerHTML = "";
+    state.questions.forEach(function (q, i) {
+      var s = document.createElement("section");
+      s.className = "card q-card";
+      s.setAttribute("data-k", q._k);
+      s.innerHTML = drawQuestion(q, i);
+      box.appendChild(s);
+    });
+    $("title").value = state.title;
+    $("quizId").value = state.id;
+    $("quizId").disabled = !state.isNew;
+    $("notice").checked = state.notice;
+    $("shuffleQuestions").checked = !!state.shuffleQuestions;
+    $("shuffleOptions").checked = !!state.shuffleOptions;
+    $("showScore").checked = state.showScore !== false;
+    $("timeLimitMinutes").value = state.timeLimitMinutes ? String(state.timeLimitMinutes) : "";
+    $("requireRoster").checked = !!state.requireRoster;
+    $("rosterInput").value = (state.roster || []).join("\n");
+    drawLinks();
+    coverage();
+    if (focusKey) {
+      var el = box.querySelector('[data-k="' + focusKey + '"] [data-f="stem"]');
+      if (el) { el.focus(); el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }
+  }
+
+  function redrawOne(q) {
+    var s = $("questions").querySelector('[data-k="' + q._k + '"]');
+    if (s) { s.classList.remove("problem"); s.innerHTML = drawQuestion(q, state.questions.indexOf(q)); }
+  }
+
+  function drawLinks() {
+    var saved = !state.isNew && state.id;
+    $("links").hidden = !saved;
+    if (saved) {
+      $("studentLink").href = (studentOrigin || "") + "/quiz.html?quiz=" + encodeURIComponent(state.id);
+      $("teacherLink").href = "teacher.html?quiz=" + encodeURIComponent(state.id);
+      $("projectorLink").href = "projector.html?quiz=" + encodeURIComponent(state.id);
+      $("qtiExportLink").href = "/api/export/qti?quiz=" + encodeURIComponent(state.id);
+      $("dashLink").href = $("teacherLink").href;
+    }
+  }
+
+  /* ---------- editing ---------- */
+
+  function find(el) {
+    var s = el.closest("[data-k]");
+    if (!s) return null;
+    var k = Number(s.getAttribute("data-k"));
+    return state.questions.filter(function (q) { return q._k === k; })[0] || null;
+  }
+
+  function reletter(q) {
+    // Keep choice letters A, B, C… in order after a choice is removed, and carry the answer and look-alikes along.
+    var map = {};
+    q.options.forEach(function (o, i) { map[o.key] = LETTERS[i]; o.key = LETTERS[i]; });
+    q.answer = map[q.answer] || "";
+    q.decoys.forEach(function (d) { d.trap = map[d.trap] || ""; });
+  }
+
+  $("questions").addEventListener("input", function (e) {
+    var q = find(e.target), f = e.target.getAttribute("data-f");
+    if (!q || !f) return;
+    if (f === "stem") q.stem = e.target.value;
+    else if (f === "opt") q.options[+e.target.getAttribute("data-o")].text = e.target.value;
+    else if (f === "decoy") q.decoys[+e.target.getAttribute("data-d")].text = e.target.value;
+    else return;
+    e.target.closest(".q-card").classList.remove("problem");
+    touch();
+  });
+
+  $("questions").addEventListener("change", function (e) {
+    var q = find(e.target), f = e.target.getAttribute("data-f");
+    if (!q || !f) return;
+    if (f === "answer") {
+      q.answer = e.target.value;
+      q.decoys.forEach(function (d) { if (d.trap === q.answer) d.trap = ""; });
+    } else if (f === "trap") q.decoys[+e.target.getAttribute("data-d")].trap = e.target.value;
+    else if (f === "exempt") q.protect = !e.target.checked;
+    else if (f === "opt") { /* redraw so look-alike menus show the new choice text */ }
+    else return;
+    redrawOne(q);
+    touch();
+  });
+
+  $("questions").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-a]");
+    if (!btn) return;
+    var q = find(btn), a = btn.getAttribute("data-a");
+    if (!q) return;
+    var i = state.questions.indexOf(q);
+    var d = +btn.getAttribute("data-d"), o = +btn.getAttribute("data-o");
+    if (a === "up" || a === "down") {
+      var j = a === "up" ? i - 1 : i + 1;
+      state.questions.splice(i, 1); state.questions.splice(j, 0, q);
+      draw(); touch(); return;
+    }
+    if (a === "del") {
+      if ((q.stem.trim() || q.decoys.length) && !window.confirm("Delete question " + (i + 1) + "?")) return;
+      state.questions.splice(i, 1); draw(); touch(); return;
+    }
+    if (a === "addopt") q.options.push({ key: LETTERS[q.options.length], text: "" });
+    else if (a === "delopt") { q.options.splice(o, 1); reletter(q); }
+    else if (a === "adddecoy") q.decoys.push({ text: "", trap: firstFreeTrap(q) });
+    else if (a === "deldecoy") q.decoys.splice(d, 1);
+    else if (a === "approve") delete q.decoys[d].draft;
+    else if (a === "draft") return draftWithAI(q, btn);
+    else if (a === "draft-offline") return draftWithAI(q, btn, true);
+    redrawOne(q); touch();
+    if (a === "adddecoy") {
+      var areas = $("questions").querySelectorAll('[data-k="' + q._k + '"] [data-f="decoy"]');
+      if (areas.length) areas[areas.length - 1].focus();
+    }
+  });
+
+  function firstFreeTrap(q) {
+    var used = q.decoys.map(function (d) { return d.trap; });
+    var wrong = q.options.filter(function (o) { return o.key !== q.answer; });
+    var free = wrong.filter(function (o) { return used.indexOf(o.key) < 0; });
+    return (free[0] || wrong[0] || { key: "" }).key;
+  }
+
+  function draftWithAI(q, btn, offlineOnly) {
+    var card = btn.closest(".q-card");
+    var say = function (t) { var m = card.querySelector('[data-r="draftmsg"]'); if (m) m.textContent = t; };
+    var options = q.options.filter(function (o) { return o.text.trim(); });
+    if (!q.stem.trim() || options.length < 2 || !q.answer) {
+      return say("Write the question, its choices and the correct answer first.");
+    }
+    var used = q.decoys.map(function (d) { return d.trap; });
+    var want = options.filter(function (o) { return o.key !== q.answer && used.indexOf(o.key) < 0; });
+    if (!want.length) return say("Every wrong choice already has a look-alike.");
+    var count = Math.min(2, want.length, 6 - q.decoys.length);
+    btn.disabled = true;
+    say(offlineOnly ? "Creating template drafts…" : "Drafting with the local AI…");
+    var ordered = want.concat(options.filter(function (o) { return want.indexOf(o) < 0; }));
+    var endpoint = offlineOnly ? "/api/decoys/draft-offline" : "/api/decoys/generate";
+    return fetch(endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stem: q.stem.trim(), options: ordered, answer: q.answer, count: count })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error === "local AI not reachable"
+          ? "The local AI is not running. Write the look-alike by hand, or click Template draft."
+          : (res.j.error || "Drafting failed."));
+        var got = (res.j.decoys || []).filter(function (d) { return d.text && d.trap; });
+        if (!got.length) throw new Error("The AI returned nothing usable. Try again or write one by hand.");
+        got.forEach(function (d) { if (q.decoys.length < 6) q.decoys.push({ text: d.text, trap: d.trap, draft: true }); });
+        redrawOne(q); touch();
+        return true;
+      })
+      .catch(function (err) { btn.disabled = false; say(err.message); return false; });
+  }
+
+  ["title", "quizId", "notice", "shuffleQuestions", "shuffleOptions", "showScore", "timeLimitMinutes", "requireRoster", "rosterInput"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      if (id === "title") {
+        state.title = this.value;
+        if (state.isNew && !state.idTouched) { state.id = slug(this.value); $("quizId").value = state.id; }
+      } else if (id === "quizId") { state.id = this.value.trim(); state.idTouched = true; }
+      else if (id === "notice") state.notice = this.checked;
+      else if (id === "shuffleQuestions") state.shuffleQuestions = this.checked;
+      else if (id === "shuffleOptions") state.shuffleOptions = this.checked;
+      else if (id === "showScore") state.showScore = this.checked;
+      else if (id === "timeLimitMinutes") state.timeLimitMinutes = Math.max(0, Math.min(240, parseInt(this.value, 10) || 0));
+      else if (id === "requireRoster") state.requireRoster = this.checked;
+      else if (id === "rosterInput") state.roster = this.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      touch();
+    });
+  });
+
+  $("qtiFileInput").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    $("batchMsg").textContent = "Importing " + file.name + "…";
+    file.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf), bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return fetch("/api/import/qti", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentBase64: btoa(bin) })
+      });
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "Import failed.");
+        var imported = res.j.quiz;
+        state = adopt(imported, { isNew: true, readOnly: false, idTouched: false });
+        if (!state.id) state.id = slug(state.title || "canvas-quiz");
+        draw(); touch();
+        $("batchMsg").textContent = "Imported " + state.questions.length + " question(s) from " + file.name + ".";
+      }).catch(function (err) {
+        $("batchMsg").textContent = err.message;
+      }).then(function () { e.target.value = ""; });
+  });
+
+  $("batchDraftBtn").addEventListener("click", async function () {
+    var btn = this, msg = $("batchMsg");
+    var targets = state.questions.filter(function (q) {
+      return q.protect && q.stem.trim() && q.answer && q.decoys.length === 0;
+    });
+    if (!targets.length) { msg.textContent = "Every protected, answered question already has a look-alike."; return; }
+    btn.disabled = true;
+    var useOffline = false, done = 0;
+    for (var i = 0; i < targets.length; i++) {
+      var q = targets[i];
+      msg.textContent = "Drafting " + (i + 1) + " of " + targets.length + "…";
+      var cardBtn = $("questions").querySelector('[data-k="' + q._k + '"] [data-a="draft"]');
+      if (!cardBtn) continue;
+      var ok = await draftWithAI(q, cardBtn, useOffline);
+      if (!ok && !useOffline) {
+        useOffline = true;
+        var offBtn = $("questions").querySelector('[data-k="' + q._k + '"] [data-a="draft-offline"]');
+        if (offBtn) ok = await draftWithAI(q, offBtn, true);
+      }
+      if (ok) done++;
+    }
+    btn.disabled = false;
+    msg.textContent = "Created drafts for " + done + " question(s)" + (useOffline ? " using editable templates (review each before saving)." : " (review each before saving).");
+  });
+
+  $("addBtn").addEventListener("click", function () {
+    var q = blankQuestion();
+    state.questions.push(q); draw(q._k); touch();
+  });
+
+  /* ---------- paste from a document ---------- */
+
+  function parsePasted(text) {
+    var out = [], cur = null;
+    function close() { if (cur && cur.stem && cur.options.length >= 2) out.push(cur); cur = null; }
+    text.split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { if (cur && cur.options.length) close(); return; }
+      var ans = line.match(/^(?:correct\s+)?answer\s*[:=\-]?\s*\(?([A-Ha-h])\)?\b/i);
+      if (ans && cur) { cur.answerLetter = ans[1].toUpperCase(); return; }
+      var opt = line.match(/^(\*)?\s*\(?([A-Ha-h])[).:]\s+(.+)$/);
+      if (opt && cur && cur.options.length < 8) {
+        var t = opt[3].trim(), star = !!opt[1];
+        if (/\*$/.test(t)) { star = true; t = t.replace(/\s*\*$/, ""); }
+        cur.options.push({ key: LETTERS[cur.options.length], text: t, from: opt[2].toUpperCase() });
+        if (star) cur.answer = LETTERS[cur.options.length - 1];
+        return;
+      }
+      if (cur && cur.options.length) close();
+      var stem = line.replace(/^(?:q(?:uestion)?\s*)?\d+\s*[).:]\s*/i, "");
+      if (cur) cur.stem += " " + stem;
+      else { cur = blankQuestion(); cur.options = []; cur.stem = stem; }
+    });
+    close();
+    out.forEach(function (q) {
+      if (q.answerLetter) {
+        var hit = q.options.filter(function (o) { return o.from === q.answerLetter; })[0];
+        if (hit) q.answer = hit.key;
+      }
+      delete q.answerLetter;
+      q.options.forEach(function (o) { delete o.from; });
+    });
+    return out;
+  }
+
+  $("pasteToggle").addEventListener("click", function () {
+    $("pastePanel").hidden = !$("pastePanel").hidden;
+    if (!$("pastePanel").hidden) $("pasteBox").focus();
+  });
+  $("pasteAdd").addEventListener("click", function () {
+    var found = parsePasted($("pasteBox").value);
+    if (!found.length) { $("pasteMsg").textContent = "No questions found. Each needs a question line and at least two lettered choices."; return; }
+    // Drop the untouched starter question so pasted ones start at 1.
+    state.questions = state.questions.filter(function (q) {
+      return q.stem.trim() || q.options.some(function (o) { return o.text.trim(); });
+    }).concat(found);
+    var unmarked = found.filter(function (q) { return !q.answer; }).length;
+    $("pasteMsg").textContent = "Added " + found.length + " question" + (found.length > 1 ? "s" : "") +
+      (unmarked ? ". " + unmarked + " still need" + (unmarked > 1 ? "" : "s") + " the correct answer marked." : ".");
+    $("pasteBox").value = "";
+    draw(found[0]._k); touch();
+  });
+
+  /* ---------- save ---------- */
+
+  function checkAll() {
+    if (!state.title.trim()) return { text: "Give the quiz a title.", el: $("title") };
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(state.id)) return { text: "Quiz ID: use letters, numbers, - and _ only.", el: $("quizId") };
+    for (var i = 0; i < state.questions.length; i++) {
+      var q = state.questions[i], at = "Question " + (i + 1) + ": ", bad = null;
+      if (!q.stem.trim()) bad = "the question text is empty.";
+      else if (q.options.some(function (o) { return !o.text.trim(); })) bad = "fill in or remove the empty choice.";
+      else if (!q.answer) bad = "select the correct choice.";
+      else if (q.protect && q.decoys.some(function (d) { return !d.text.trim(); })) bad = "fill in or remove the empty look-alike.";
+      else if (q.protect && q.decoys.some(function (d) { return d.draft; })) bad = "read the AI draft, then use it or remove it.";
+      else if (q.protect && q.decoys.some(function (d) { return !d.trap || d.trap === q.answer; })) bad = "pick the wrong choice each look-alike leads to.";
+      if (bad) return { text: at + bad, k: q._k };
+    }
+    return null;
+  }
+
+  function payload() {
+    var seen = {};
+    return {
+      id: state.id, title: state.title.trim(), notice: state.notice, isNew: state.isNew,
+      shuffleQuestions: !!state.shuffleQuestions,
+      shuffleOptions: !!state.shuffleOptions,
+      showScore: state.showScore !== false,
+      timeLimitMinutes: Number(state.timeLimitMinutes || 0),
+      requireRoster: !!state.requireRoster,
+      roster: (state.roster || []),
+      questions: state.questions.map(function (q, i) {
+        var id = q.id && !seen[q.id] ? q.id : "";
+        for (var n = i + 1; !id; n++) if (!seen["q" + n] && !state.questions.some(function (x) { return x.id === "q" + n; })) id = "q" + n;
+        seen[id] = true; q.id = id;
+        var item = { id: id, stem: q.stem.trim(), answer: q.answer,
+          options: q.options.map(function (o) { return { key: o.key, text: o.text.trim() }; }),
+          decoys: q.decoys.map(function (d) { return { text: d.text.trim(), trap: d.trap }; }) };
+        if (!q.protect) item.protect = false;   // look-alikes are kept in the file in case the exemption is lifted
+        return item;
+      })
+    };
+  }
+
+  $("saveBtn").addEventListener("click", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".problem"), function (el) { el.classList.remove("problem"); });
+    if (state.readOnly) {
+      return setMsg("This quiz is read-only. Choose “Make an editable copy” to edit it.", "bad");
+    }
+    var problem = checkAll();
+    if (problem) {
+      setMsg(problem.text, "bad");
+      var el = problem.el || $("questions").querySelector('[data-k="' + problem.k + '"]');
+      if (el) { if (!problem.el) el.classList.add("problem"); el.scrollIntoView({ block: "center", behavior: "smooth" }); if (problem.el) el.focus(); }
+      return;
+    }
+    var btn = this; btn.disabled = true; setMsg("Saving…", "muted");
+    fetch("/api/quizzes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "Save failed.");
+        state.isNew = false; dirty = false;
+        history.replaceState(null, "", "builder.html?quiz=" + encodeURIComponent(state.id));
+        var bare = state.questions.filter(function (q) { return q.protect && !q.decoys.length; }).length;
+        setMsg("Saved. " + res.j.questions + " question" + (res.j.questions > 1 ? "s" : "") +
+          (bare ? " (" + bare + " without a look-alike will paste as scrambled text)." : "."), "ok");
+        $("quizId").disabled = true;
+        drawLinks(); loadList(state.id);
+      })
+      .catch(function (err) { setMsg(err.message, "bad"); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  $("copyLinkBtn").addEventListener("click", function () {
+    var btn = this, link = $("studentLink").href;
+    (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(
+      function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy student link"; }, 1500); },
+      function () { window.prompt("Student link", link); });
+  });
+
+  /* ---------- loading ---------- */
+
+  function loadList(selected) {
+    return fetch("/api/quizzes", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      var pick = $("quizPick");
+      pick.innerHTML = '<option value="">New quiz (unsaved)</option>' + (j.quizzes || []).map(function (q) {
+        return '<option value="' + esc(q.id) + '">' + esc(q.title || q.id) + "</option>";
+      }).join("");
+      pick.value = selected || "";
+    }).catch(function () { showError("Could not reach the CopyTrap server. Start it with python3 server.py."); });
+  }
+
+  function open(id) {
+    showError(""); showNote("");
+    if (!id) {
+      state = blankQuiz(); dirty = false; draw();
+      history.replaceState(null, "", "builder.html");
+      $("quizPick").value = ""; setMsg("New quiz. Nothing is saved until you select Save quiz.", "muted");
+      $("title").focus();
+      return Promise.resolve();
+    }
+    return fetch("/api/quiz-full/" + encodeURIComponent(id), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("Quiz “" + id + "” was not found."); return r.json(); })
+      .then(function (j) {
+        state = adopt(j.quiz, { readOnly: !!j.readOnly });
+        dirty = false; draw();
+        history.replaceState(null, "", "builder.html?quiz=" + encodeURIComponent(id));
+        $("quizPick").value = id;
+        setMsg("Loaded. No changes yet.", "muted");
+        if (j.readOnly || j.recorded) {
+          state.readOnly = true; draw();
+          showNote((j.readOnly ? 'This is the built-in demo quiz, so it is read-only.' : 'Student activity has already been recorded. The original quiz is preserved.') + '  <button class="btn btn-sm" id="dupBtn" type="button">Make an editable copy</button>');
+          $("dupBtn").addEventListener("click", function () {
+            state.isNew = true; state.readOnly = false; state.idTouched = false;
+            state.title = state.title + " (copy)"; state.id = slug(state.title);
+            showNote(""); draw(); touch(); $("quizPick").value = ""; $("title").focus();
+          });
+
+        }
+      })
+      .catch(function (err) { showError(err.message); return open(""); });
+  }
+
+  function leaveOk() { return !dirty || window.confirm("Discard unsaved changes?"); }
+
+  $("quizPick").addEventListener("change", function () {
+    if (!leaveOk()) { this.value = state.isNew ? "" : state.id; return; }
+    open(this.value);
+  });
+  $("newBtn").addEventListener("click", function () { if (leaveOk()) open(""); });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  window.CopyTrapBuilder = { parsePasted: parsePasted };   // for the checks
+  var studentOrigin = "";
+  fetch("/api/classroom").then(function(r) { return r.json(); }).then(function(info) {
+    studentOrigin = info.studentOrigin || "";
+    if (state && state.id) $("studentLink").href = studentOrigin + "/quiz.html?quiz=" + encodeURIComponent(state.id);
+  }).catch(function() {});
+  var p = new URLSearchParams(location.search);
+  var wanted = p.get("quiz") || "";
+  var isImported = p.get("imported") === "1";
+  state = blankQuiz();
+  loadList(wanted).then(function () {
+    if (isImported) {
+      try {
+        var rawImp = sessionStorage.getItem("copytrap:importedDraft");
+        if (rawImp) {
+          sessionStorage.removeItem("copytrap:importedDraft");
+          var parsedImp = JSON.parse(rawImp);
+          state = adopt(parsedImp, { isNew: true, readOnly: false, idTouched: false });
+          if (!state.id) state.id = slug(state.title || "canvas-quiz");
+          draw(); touch();
+          setMsg("Imported quiz loaded. Review look-alikes and click Save quiz.", "ok");
+          return;
+        }
+      } catch (e) {}
+    }
+    return open(wanted);
+  });
+})();
+</script>
+</body>
+</html>

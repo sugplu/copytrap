@@ -1,0 +1,82 @@
+{
+  "id": "demo",
+  "title": "Biology: Cells (Unit 3 Quiz)",
+  "notice": true,
+  "questions": [
+    {
+      "id": "q1",
+      "stem": "Which organelle produces most of the ATP a cell uses for energy?",
+      "options": [
+        {"key": "A", "text": "Nucleus"},
+        {"key": "B", "text": "Mitochondrion"},
+        {"key": "C", "text": "Ribosome"},
+        {"key": "D", "text": "Golgi apparatus"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "Which organelle stores most of the DNA a cell uses for heredity?", "trap": "A"},
+        {"text": "Which organelle builds most of the proteins a cell uses from amino acids?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q2",
+      "stem": "What is the main job of the cell membrane?",
+      "options": [
+        {"key": "A", "text": "It controls what enters and leaves the cell"},
+        {"key": "B", "text": "It captures sunlight to make sugar"},
+        {"key": "C", "text": "It gives a plant cell its rigid outer shape"},
+        {"key": "D", "text": "It breaks down worn-out cell parts"}
+      ],
+      "answer": "A",
+      "decoys": [
+        {"text": "What is the main job of the cell wall in a plant?", "trap": "C"},
+        {"text": "What is the main job of the lysosome in a cell?", "trap": "D"}
+      ]
+    },
+    {
+      "id": "q3",
+      "stem": "During which phase of mitosis do the chromosomes line up along the middle of the cell?",
+      "options": [
+        {"key": "A", "text": "Prophase"},
+        {"key": "B", "text": "Anaphase"},
+        {"key": "C", "text": "Metaphase"},
+        {"key": "D", "text": "Telophase"}
+      ],
+      "answer": "C",
+      "decoys": [
+        {"text": "During which phase of mitosis do the sister chromatids pull apart toward opposite ends of the cell?", "trap": "B"},
+        {"text": "During which phase of mitosis do the chromosomes first condense and become visible in the cell?", "trap": "A"}
+      ]
+    },
+    {
+      "id": "q4",
+      "stem": "Which process do plants use to turn sunlight, water and carbon dioxide into sugar?",
+      "options": [
+        {"key": "A", "text": "Cellular respiration"},
+        {"key": "B", "text": "Fermentation"},
+        {"key": "C", "text": "Osmosis"},
+        {"key": "D", "text": "Photosynthesis"}
+      ],
+      "answer": "D",
+      "decoys": [
+        {"text": "Which process do plants use to turn sugar and oxygen into usable energy, water and carbon dioxide?", "trap": "A"},
+        {"text": "Which process do plants use to move water across a membrane toward a higher solute concentration?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q5",
+      "stem": "Which molecule carries the genetic instructions from the nucleus to the ribosome?",
+      "options": [
+        {"key": "A", "text": "Transfer RNA (tRNA)"},
+        {"key": "B", "text": "Messenger RNA (mRNA)"},
+        {"key": "C", "text": "DNA polymerase"},
+        {"key": "D", "text": "ATP"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "Which molecule carries the amino acids to the ribosome during translation?", "trap": "A"},
+        {"text": "Which molecule copies the genetic instructions in the nucleus during DNA replication?", "trap": "C"}
+      ]
+    }
+  ]
+}

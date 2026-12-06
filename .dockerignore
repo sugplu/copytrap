@@ -1,0 +1,10 @@
+__pycache__
+*.pyc
+.git
+.DS_Store
+shots
+tests
+extension
+macos
+*.app
+*.dmg

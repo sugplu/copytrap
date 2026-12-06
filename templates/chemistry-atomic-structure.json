@@ -1,0 +1,69 @@
+{
+  "id": "chemistry-atomic-structure",
+  "title": "Chemistry: Atomic Structure & Bonding",
+  "subject": "Science",
+  "grade": "Grades 9-12",
+  "notice": true,
+  "questions": [
+    {
+      "id": "q1",
+      "stem": "Which subatomic particle determines the atomic number and identity of an element?",
+      "options": [
+        {"key": "A", "text": "Neutron"},
+        {"key": "B", "text": "Proton"},
+        {"key": "C", "text": "Electron"},
+        {"key": "D", "text": "Photon"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "Which uncharged subatomic particle in the nucleus differs in number between isotopes of the same element?", "trap": "A"},
+        {"text": "Which negatively charged subatomic particle occupies orbitals outside the nucleus and forms chemical bonds?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q2",
+      "stem": "What type of chemical bond forms when two nonmetal atoms share one or more pairs of electrons?",
+      "options": [
+        {"key": "A", "text": "Ionic bond"},
+        {"key": "B", "text": "Covalent bond"},
+        {"key": "C", "text": "Metallic bond"},
+        {"key": "D", "text": "Hydrogen bond"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "What type of chemical bond forms when one atom transfers electrons to another, creating oppositely charged ions?", "trap": "A"},
+        {"text": "What type of bonding involves delocalized electrons shared across a lattice of metal cations?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q3",
+      "stem": "On the pH scale, what value represents a completely neutral solution at 25 °C?",
+      "options": [
+        {"key": "A", "text": "0"},
+        {"key": "B", "text": "1"},
+        {"key": "C", "text": "7"},
+        {"key": "D", "text": "14"}
+      ],
+      "answer": "C",
+      "decoys": [
+        {"text": "On the standard 0-14 pH scale, what value represents the strongest basic (alkaline) concentration?", "trap": "D"},
+        {"text": "On the standard 0-14 pH scale, what value represents the strongest acidic concentration?", "trap": "A"}
+      ]
+    },
+    {
+      "id": "q4",
+      "stem": "Which group on the periodic table contains the noble gases, which have full valence shells and are largely unreactive?",
+      "options": [
+        {"key": "A", "text": "Group 1 (Alkali metals)"},
+        {"key": "B", "text": "Group 2 (Alkaline earth metals)"},
+        {"key": "C", "text": "Group 17 (Halogens)"},
+        {"key": "D", "text": "Group 18"}
+      ],
+      "answer": "D",
+      "decoys": [
+        {"text": "Which group on the periodic table contains highly reactive nonmetals like fluorine and chlorine that need one valence electron?", "trap": "C"},
+        {"text": "Which group on the periodic table contains soft, highly reactive metals like sodium and potassium with one valence electron?", "trap": "A"}
+      ]
+    }
+  ]
+}

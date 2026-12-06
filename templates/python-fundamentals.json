@@ -1,0 +1,69 @@
+{
+  "id": "python-fundamentals",
+  "title": "Computer Science: Python Fundamentals",
+  "subject": "Computer Science",
+  "grade": "Grades 9-12 / Intro CS",
+  "notice": true,
+  "questions": [
+    {
+      "id": "q1",
+      "stem": "Which built-in Python data structure stores an ordered, mutable collection of items?",
+      "options": [
+        {"key": "A", "text": "tuple"},
+        {"key": "B", "text": "list"},
+        {"key": "C", "text": "set"},
+        {"key": "D", "text": "dict"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "Which built-in Python data structure stores an ordered, immutable collection of items?", "trap": "A"},
+        {"text": "Which built-in Python data structure stores unique unordered elements with fast membership lookup?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q2",
+      "stem": "What does the expression 17 // 5 evaluate to in Python 3?",
+      "options": [
+        {"key": "A", "text": "2"},
+        {"key": "B", "text": "3"},
+        {"key": "C", "text": "3.4"},
+        {"key": "D", "text": "12"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "What does the expression 17 % 5 evaluate to in Python 3?", "trap": "A"},
+        {"text": "What does the expression 17 / 5 evaluate to in Python 3?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q3",
+      "stem": "Which keyword is used inside a Python function to send a computed value back to the caller?",
+      "options": [
+        {"key": "A", "text": "break"},
+        {"key": "B", "text": "print"},
+        {"key": "C", "text": "return"},
+        {"key": "D", "text": "def"}
+      ],
+      "answer": "C",
+      "decoys": [
+        {"text": "Which keyword is used inside a Python loop to immediately exit the loop?", "trap": "A"},
+        {"text": "Which keyword is used in Python to begin defining a new function?", "trap": "D"}
+      ]
+    },
+    {
+      "id": "q4",
+      "stem": "What is the output of len({'a': 1, 'b': 2, 'c': 3}) in Python?",
+      "options": [
+        {"key": "A", "text": "2"},
+        {"key": "B", "text": "3"},
+        {"key": "C", "text": "6"},
+        {"key": "D", "text": "TypeError"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "What is the sum of the values in {'a': 1, 'b': 2, 'c': 3} in Python?", "trap": "C"},
+        {"text": "What does len({'a': 1, 'b': 2}) return in Python?", "trap": "A"}
+      ]
+    }
+  ]
+}

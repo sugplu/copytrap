@@ -1,0 +1,69 @@
+{
+  "id": "us-history-constitution",
+  "title": "US History: The Constitution & Bill of Rights",
+  "subject": "History",
+  "grade": "Grades 8-12",
+  "notice": true,
+  "questions": [
+    {
+      "id": "q1",
+      "stem": "Which amendment in the Bill of Rights protects citizens against unreasonable searches and seizures without probable cause?",
+      "options": [
+        {"key": "A", "text": "First Amendment"},
+        {"key": "B", "text": "Fourth Amendment"},
+        {"key": "C", "text": "Fifth Amendment"},
+        {"key": "D", "text": "Eighth Amendment"}
+      ],
+      "answer": "B",
+      "decoys": [
+        {"text": "Which amendment in the Bill of Rights protects citizens against excessive bail and cruel and unusual punishment?", "trap": "D"},
+        {"text": "Which amendment in the Bill of Rights protects citizens against self-incrimination and double jeopardy?", "trap": "C"}
+      ]
+    },
+    {
+      "id": "q2",
+      "stem": "Which constitutional compromise resolved the disagreement between large and small states by creating a two-house Congress?",
+      "options": [
+        {"key": "A", "text": "The Great (Connecticut) Compromise"},
+        {"key": "B", "text": "The Missouri Compromise"},
+        {"key": "C", "text": "The Commerce Compromise"},
+        {"key": "D", "text": "The Northwest Ordinance"}
+      ],
+      "answer": "A",
+      "decoys": [
+        {"text": "Which legislative agreement in 1820 maintained the balance between free and slave states by admitting Maine and Missouri?", "trap": "B"},
+        {"text": "Which 1787 congressional act established a plan for governing western territories and banning slavery north of the Ohio River?", "trap": "D"}
+      ]
+    },
+    {
+      "id": "q3",
+      "stem": "Which branch of the federal government has the constitutional power to declare laws unconstitutional through judicial review?",
+      "options": [
+        {"key": "A", "text": "Executive branch"},
+        {"key": "B", "text": "Legislative branch"},
+        {"key": "C", "text": "Judicial branch"},
+        {"key": "D", "text": "State legislatures"}
+      ],
+      "answer": "C",
+      "decoys": [
+        {"text": "Which branch of the federal government holds the constitutional power to veto bills passed by Congress?", "trap": "A"},
+        {"text": "Which branch of the federal government holds the constitutional power to declare war and override presidential vetoes?", "trap": "B"}
+      ]
+    },
+    {
+      "id": "q4",
+      "stem": "What series of essays was written by Alexander Hamilton, James Madison, and John Jay to persuade states to ratify the Constitution?",
+      "options": [
+        {"key": "A", "text": "The Articles of Confederation"},
+        {"key": "B", "text": "Common Sense"},
+        {"key": "C", "text": "The Federalist Papers"},
+        {"key": "D", "text": "The Virginia Plan"}
+      ],
+      "answer": "C",
+      "decoys": [
+        {"text": "What 1776 pamphlet by Thomas Paine argued directly for American independence from Britain?", "trap": "B"},
+        {"text": "What governing document served as the first constitution of the United States before 1789?", "trap": "A"}
+      ]
+    }
+  ]
+}

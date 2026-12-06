@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CopyTrap for Canvas LMS · LTI 1.3, QTI &amp; API Hub</title>
+<link rel="stylesheet" href="teacher.css">
+<style>
+  .hub-grid { display: grid; gap: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  .canvas-shell { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
+  .canvas-bar { background: #2d3b45; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; gap: 10px; flex-wrap: wrap; }
+  .canvas-frame { width: 100%; height: 500px; border: 0; background: #fff; }
+  pre.codebox { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 8px; font-size: 12px; overflow: auto; max-height: 290px; margin: 0; }
+  .field-row { display: grid; gap: 10px; margin-bottom: 12px; }
+  .field-row label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .field-row input, .field-row select { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: #fff; }
+  .pill-ok { background: var(--low-bg); color: var(--low-fg); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .ags-item { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); font-size: 12.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">CT</span>
+    <div>
+      <h1 class="brand-title">CopyTrap for Canvas LMS</h1>
+      <div class="brand-sub">LTI 1.3 Advantage · Canvas QTI 1.2/2.1 · Direct REST API Sync</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn" href="/">Quiz library</a>
+    <a class="btn" href="builder.html">Quiz Builder</a>
+    <a class="btn" href="teacher.html">Teacher Dashboard</a>
+    <a class="btn btn-primary" href="demo.html">Split-Screen Demo</a>
+  </div>
+</header>
+
+<main class="container hub-grid">
+  <section class="card">
+    <div class="card-header">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 class="card-title">Canvas Integration Workspace</h2>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-tab="lti" type="button">LTI 1.3 Sandbox</button>
+          <button class="tab-btn" data-tab="admin" type="button">Canvas Admin Setup (JSON)</button>
+          <button class="tab-btn" data-tab="qti" type="button">QTI .zip Import / Export</button>
+          <button class="tab-btn" data-tab="api" type="button">Canvas REST API Sync</button>
+        </div>
+      </div>
+      <span class="pill-ok">Zero Spyware · FERPA-Aligned</span>
+    </div>
+
+    <!-- TAB 1: LTI 1.3 SANDBOX -->
+    <div class="card-body tab-pane" id="pane-lti">
+      <p class="muted" style="margin-top:0;font-size:13px">
+        Experience how CopyTrap runs natively inside a Canvas Assignment via <strong>LTI 1.3 Advantage</strong>:
+        automatic Canvas student identity (no join gate), Deep Linking quiz selection for instructors, and Assignment &amp; Grade Services (AGS) score + integrity comment passback.
+      </p>
+      <div class="two-col">
+        <div>
+          <div class="field-row">
+            <label>CopyTrap Quiz
+              <select id="simQuiz"></select>
+            </label>
+            <label>Simulated Canvas Student Name
+              <input id="simStudent" value="Maya Patel (Canvas ID 49201)">
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button id="simStudentBtn" class="btn btn-primary" type="button">Launch as Canvas Student</button>
+            <button id="simDeepLinkBtn" class="btn" type="button">Simulate Teacher Deep Linking</button>
+            <button id="simAgsBtn" class="btn" type="button">Run AGS Grade &amp; Integrity Passback</button>
+          </div>
+          <div class="card" style="box-shadow:none">
+            <div class="card-header">
+              <strong style="font-size:13px">Canvas AGS &amp; SpeedGrader Passback</strong>
+              <span class="muted" style="font-size:12px" id="agsCount">0 entries</span>
+            </div>
+            <div class="card-body" id="agsLogBox" style="max-height:250px;overflow-y:auto">
+              <div class="muted" style="font-size:12.5px">Take or copy in the embedded Canvas quiz on the right, then click <em>Run AGS Grade &amp; Integrity Passback</em> to preview what Canvas SpeedGrader receives.</div>
+            </div>
+          </div>
+          <div id="speedGraderPreview" class="card" style="box-shadow:none;margin-top:12px;border-color:#bfdbfe;background:#f8fbff" hidden>
+            <div class="card-header" style="background:#eff6ff;border-color:#bfdbfe">
+              <strong style="font-size:13px;color:#1e3a8a">Canvas SpeedGrader Preview</strong>
+              <span class="badge badge-low">Synced via AGS</span>
+            </div>
+            <div class="card-body" id="speedGraderBody" style="font-size:13px"></div>
+          </div>
+        </div>
+        <div class="canvas-shell">
+          <div class="canvas-bar">
+            <span><strong>Canvas LMS</strong> · BIO-101 · Unit 3 External Tool Assignment</span>
+            <span id="simRoleBadge" class="badge badge-neutral">Ready</span>
+          </div>
+          <iframe id="ltiFrame" class="canvas-frame" title="Canvas LTI 1.3 Embedded Frame" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CANVAS ADMIN DEVELOPER KEY JSON -->
+    <div class="card-body tab-pane" id="pane-admin" hidden>
+      <div class="two-col">
+        <div>
+          <h3 style="margin-top:0;font-size:16px">Install CopyTrap in Canvas (Admin / Developer Key)</h3>
+          <ol style="font-size:13.5px;line-height:1.65;padding-left:20px;color:var(--text)">
+            <li>In Canvas, open <strong>Admin → Developer Keys → + Developer Key → + LTI Key</strong>.</li>
+            <li>Set <strong>Method</strong> to <strong>Paste JSON</strong> and paste the configuration on the right.</li>
+            <li>Copy the generated Client ID and add CopyTrap to your course or account via <strong>Settings → Apps → + App → By Client ID</strong>.</li>
+            <li>Instructors can immediately select CopyTrap under <strong>External Tool</strong> when creating an Assignment (Deep Linking) and receive scores + integrity notes in SpeedGrader.</li>
+          </ol>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button id="copyDevKeyBtn" class="btn btn-primary" type="button">Copy Developer Key JSON</button>
+            <a class="btn" href="/.well-known/jwks.json" target="_blank" rel="noopener">View Public JWKS ↗</a>
+          </div>
+          <p id="devKeyMsg" class="muted" style="font-size:12px"></p>
+          <div class="card" style="box-shadow:none;margin-top:14px">
+            <div class="card-header"><strong style="font-size:13px">Registered Canvas Platforms (RS256 JWKS Verification)</strong></div>
+            <div class="card-body">
+              <div class="field-row">
+                <label>Platform Name <input id="platName" placeholder="District Canvas Sandbox" value="Canvas Sandbox"></label>
+                <label>Issuer URL <input id="platIssuer" placeholder="https://canvas.instructure.com" value="https://canvas.instructure.com"></label>
+                <label>Client ID (from Developer Key) <input id="platClientId" placeholder="10000000000042"></label>
+                <label>JWKS URL <input id="platJwks" value="https://canvas.instructure.com/api/lti/security/jwks"></label>
+              </div>
+              <button id="savePlatBtn" class="btn btn-sm btn-primary" type="button">Register Canvas Platform</button>
+              <span id="platMsg" class="muted" style="font-size:12px;margin-left:8px"></span>
+              <div id="platList" style="margin-top:10px"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <pre class="codebox" id="devKeyJson">Loading LTI 1.3 configuration…</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: QTI IMPORT / EXPORT -->
+    <div class="card-body tab-pane" id="pane-qti" hidden>
+      <div class="two-col">
+        <div class="card" style="box-shadow:none">
+          <div class="card-header"><strong style="font-size:14px">Import Canvas QTI (.zip or .xml) or CSV</strong></div>
+          <div class="card-body">
+            <p class="muted" style="font-size:13px;margin-top:0">
+              In Canvas: <strong>Course Settings → Export Course Content → Quiz → Download QTI .zip</strong>.
+              Drop or select that file here to convert every multiple-choice question into a CopyTrap quiz ready for look-alike protection.
+            </p>
+            <input id="hubQtiInput" type="file" accept=".zip,.xml,.csv,.json" class="input-sm" style="width:100%">
+            <p id="hubQtiMsg" class="muted" style="font-size:13px;margin-bottom:0"></p>
+          </div>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <div class="card-header"><strong style="font-size:14px">Export CopyTrap Quiz as Canvas QTI 1.2 (.zip)</strong></div>
+          <div class="card-body">
+            <p class="muted" style="font-size:13px;margin-top:0">
+              Download any CopyTrap quiz as a standard Canvas QTI 1.2 package (preserving CopyTrap look-alike metadata for round-trip portability).
+            </p>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="exportQuizPick" class="input-sm" style="flex:1"></select>
+              <a id="exportQtiBtn" class="btn btn-primary" href="/api/export/qti?quiz=demo">Download QTI .zip</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CANVAS REST API SYNC -->
+    <div class="card-body tab-pane" id="pane-api" hidden>
+      <p class="muted" style="margin-top:0;font-size:13px">
+        Pull any Classic Quiz straight from your Canvas server using a Canvas personal access token (Account → Settings → New Access Token). Tokens are used per request and never stored on disk.
+      </p>
+      <div class="two-col">
+        <div class="field-row">
+          <label>Canvas Domain
+            <input id="canvasDomain" placeholder="myschool.instructure.com">
+          </label>
+          <label>Canvas API Access Token
+            <input id="canvasToken" type="password" placeholder="Paste Canvas access token">
+          </label>
+          <div style="display:flex;gap:8px">
+            <button id="loadCoursesBtn" class="btn btn-primary" type="button">Connect &amp; List Courses</button>
+          </div>
+          <label>Course
+            <select id="canvasCourse"><option value="">Connect first…</option></select>
+          </label>
+          <label>Canvas Quiz
+            <select id="canvasQuiz"><option value="">Select a course…</option></select>
+          </label>
+          <button id="importCanvasQuizBtn" class="btn" type="button" disabled>Import Selected Quiz into CopyTrap</button>
+          <p id="canvasApiMsg" class="muted" style="font-size:13px;margin:0"></p>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <div class="card-header"><strong style="font-size:14px">CopyTrap Chrome Extension for Canvas</strong></div>
+          <div class="card-body" style="font-size:13px">
+            <p style="margin-top:0">Already running quizzes inside Canvas Classic Quizzes? Use the included <strong>extension/</strong> Chrome extension to inject per-student look-alikes directly onto live Canvas attempt pages.</p>
+            <ol style="padding-left:18px;line-height:1.6">
+              <li>Open <code>chrome://extensions</code> → Enable <strong>Developer mode</strong>.</li>
+              <li>Click <strong>Load unpacked</strong> and choose the <code>extension/</code> folder.</li>
+              <li>Open any Canvas quiz attempt, click the CopyTrap icon, and select your quiz from the dropdown.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var quizzes = [];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  document.querySelectorAll("[data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      document.querySelectorAll(".tab-pane").forEach(function (p) { p.hidden = p.id !== "pane-" + target; });
+    });
+  });
+
+  async function init() {
+    var [qRes, cfgRes, agsRes, platRes] = await Promise.all([
+      fetch("/api/quizzes", { cache: "no-store" }),
+      fetch("/api/lti/config.json", { cache: "no-store" }),
+      fetch("/api/lti/ags-log", { cache: "no-store" }),
+      fetch("/api/lti/platforms", { cache: "no-store" })
+    ]);
+    var qData = await qRes.json();
+    quizzes = qData.quizzes || [];
+    var opts = quizzes.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.title) + " (" + esc(q.id) + ")</option>"; }).join("");
+    document.getElementById("simQuiz").innerHTML = opts;
+    document.getElementById("exportQuizPick").innerHTML = opts;
+    document.getElementById("exportQtiBtn").href = "/api/export/qti?quiz=" + encodeURIComponent(document.getElementById("exportQuizPick").value || "demo");
+
+    var cfg = await cfgRes.json();
+    document.getElementById("devKeyJson").textContent = JSON.stringify(cfg, null, 2);
+
+    var ags = await agsRes.json();
+    renderAgs(ags.entries || []);
+
+    var plats = await platRes.json();
+    renderPlatforms(plats.platforms || []);
+  }
+
+  function renderPlatforms(rows) {
+    var box = document.getElementById("platList");
+    if (!rows.length) {
+      box.innerHTML = '<div class="muted" style="font-size:12px">No external Canvas platform registered yet (sandbox mode active).</div>';
+      return;
+    }
+    box.innerHTML = rows.map(function (p) {
+      return '<div class="ags-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<div><strong>' + esc(p.name) + '</strong> · <code>' + esc(p.client_id) + '</code><div class="muted">' + esc(p.issuer) + '</div></div>' +
+        '<button class="btn btn-sm" data-delplat="' + esc(p.id) + '" type="button">Remove</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-delplat]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        await fetch("/api/lti/platforms", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: btn.getAttribute("data-delplat") })
+        });
+        var r = await fetch("/api/lti/platforms", { cache: "no-store" });
+        renderPlatforms((await r.json()).platforms || []);
+      });
+    });
+  }
+
+  function renderAgs(entries) {
+    document.getElementById("agsCount").textContent = entries.length + " entries";
+    var box = document.getElementById("agsLogBox");
+    if (!entries.length) return;
+    box.innerHTML = entries.slice().reverse().map(function (e) {
+      return '<div class="ags-item"><strong>' + esc(e.student) + '</strong> · Score: <strong>' + e.scoreGiven + "/" + e.scoreMaximum +
+        '</strong> · <span class="muted">' + esc(e.activityProgress) + '</span><div class="muted" style="margin-top:3px">' + esc(e.comment) + "</div></div>";
+    }).join("");
+    var latest = entries[entries.length - 1];
+    document.getElementById("speedGraderPreview").hidden = false;
+    document.getElementById("speedGraderBody").innerHTML =
+      '<div><strong>Student:</strong> ' + esc(latest.student) + ' &nbsp;|&nbsp; <strong>Grade:</strong> ' + latest.scoreGiven + ' / ' + latest.scoreMaximum + '</div>' +
+      '<div style="margin-top:6px;padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:6px"><strong>Assignment Comment:</strong> ' + esc(latest.comment) + '</div>';
+  }
+
+  function postIntoFrame(action, fields) {
+    var frame = document.getElementById("ltiFrame");
+    var doc = frame.contentDocument || frame.contentWindow.document;
+    doc.open();
+    var inputs = Object.keys(fields).map(function (k) {
+      return '<input type="hidden" name="' + esc(k) + '" value="' + esc(fields[k]) + '">';
+    }).join("");
+    doc.write('<html><body onload="document.forms[0].submit()"><form method="POST" action="' + esc(action) + '">' + inputs + "</form></body></html>");
+    doc.close();
+  }
+
+  document.getElementById("simStudentBtn").addEventListener("click", function () {
+    var qid = document.getElementById("simQuiz").value || "demo";
+    var stu = document.getElementById("simStudent").value.trim() || "Canvas Learner";
+    document.getElementById("simRoleBadge").textContent = "LTI Learner Launch";
+    postIntoFrame("/lti/launch?quiz=" + encodeURIComponent(qid) + "&as_student=1", {
+      name: stu,
+      quiz: qid,
+      message_type: "LtiResourceLinkRequest",
+      roles: "http://purl.imsglobal.org/vocab/lis/v2/membership#Learner"
+    });
+  });
+
+  document.getElementById("simDeepLinkBtn").addEventListener("click", function () {
+    document.getElementById("simRoleBadge").textContent = "Deep Linking Picker";
+    postIntoFrame("/lti/launch", {
+      name: "Prof. Rivera",
+      message_type: "LtiDeepLinkingRequest",
+      roles: "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor",
+      return_url: "/api/lti/config.json"
+    });
+  });
+
+  document.getElementById("simAgsBtn").addEventListener("click", async function () {
+    var qid = document.getElementById("simQuiz").value || "demo";
+    var res = await fetch("/api/lti/ags-passback", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quiz: qid })
+    });
+    var data = await res.json();
+    if (res.ok) {
+      var logRes = await fetch("/api/lti/ags-log", { cache: "no-store" });
+      var logData = await logRes.json();
+      renderAgs(logData.entries || []);
+    }
+  });
+
+  document.getElementById("savePlatBtn").addEventListener("click", async function () {
+    var msg = document.getElementById("platMsg");
+    msg.textContent = "Saving…";
+    try {
+      var res = await fetch("/api/lti/platforms", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("platName").value.trim(),
+          issuer: document.getElementById("platIssuer").value.trim(),
+          client_id: document.getElementById("platClientId").value.trim(),
+          key_set_url: document.getElementById("platJwks").value.trim()
+        })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save.");
+      msg.textContent = "Registered.";
+      var r = await fetch("/api/lti/platforms", { cache: "no-store" });
+      renderPlatforms((await r.json()).platforms || []);
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  document.getElementById("copyDevKeyBtn").addEventListener("click", async function () {
+    var text = document.getElementById("devKeyJson").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      document.getElementById("devKeyMsg").textContent = "Developer Key JSON copied to clipboard.";
+    } catch {
+      document.getElementById("devKeyMsg").textContent = "Select and copy the JSON on the right.";
+    }
+  });
+
+  document.getElementById("exportQuizPick").addEventListener("change", function () {
+    document.getElementById("exportQtiBtn").href = "/api/export/qti?quiz=" + encodeURIComponent(this.value);
+  });
+
+  document.getElementById("hubQtiInput").addEventListener("change", async function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var msg = document.getElementById("hubQtiMsg");
+    msg.textContent = "Parsing " + file.name + "…";
+    try {
+      var buf = await file.arrayBuffer();
+      var bytes = new Uint8Array(buf), bin = "";
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      var res = await fetch("/api/import/qti", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentBase64: btoa(bin) })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Import failed.");
+      sessionStorage.setItem("copytrap:importedDraft", JSON.stringify(data.quiz));
+      location.href = "builder.html?imported=1";
+    } catch (err) {
+      msg.textContent = "Import failed: " + err.message;
+    } finally {
+      e.target.value = "";
+    }
+  });
+
+  document.getElementById("loadCoursesBtn").addEventListener("click", async function () {
+    var domain = document.getElementById("canvasDomain").value.trim();
+    var token = document.getElementById("canvasToken").value.trim();
+    var msg = document.getElementById("canvasApiMsg");
+    msg.textContent = "Connecting to Canvas…";
+    try {
+      var res = await fetch("/api/canvas/courses", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: domain, token: token })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Connection failed.");
+      var sel = document.getElementById("canvasCourse");
+      sel.innerHTML = '<option value="">Choose a course…</option>' + (data.courses || []).map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>";
+      }).join("");
+      msg.textContent = "Loaded " + (data.courses || []).length + " course(s).";
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  document.getElementById("canvasCourse").addEventListener("change", async function () {
+    var courseId = this.value;
+    var btn = document.getElementById("importCanvasQuizBtn");
+    btn.disabled = true;
+    if (!courseId) return;
+    var domain = document.getElementById("canvasDomain").value.trim();
+    var token = document.getElementById("canvasToken").value.trim();
+    var msg = document.getElementById("canvasApiMsg");
+    msg.textContent = "Fetching quizzes…";
+    try {
+      var res = await fetch("/api/canvas/quizzes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: domain, token: token, courseId: courseId })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to load quizzes.");
+      var sel = document.getElementById("canvasQuiz");
+      sel.innerHTML = (data.quizzes || []).map(function (q) {
+        return '<option value="' + esc(q.id) + '">' + esc(q.title) + " (" + q.question_count + " Qs)</option>";
+      }).join("");
+      btn.disabled = !(data.quizzes && data.quizzes.length);
+      msg.textContent = "Found " + (data.quizzes || []).length + " quiz(zes).";
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  document.getElementById("importCanvasQuizBtn").addEventListener("click", async function () {
+    var domain = document.getElementById("canvasDomain").value.trim();
+    var token = document.getElementById("canvasToken").value.trim();
+    var courseId = document.getElementById("canvasCourse").value;
+    var quizId = document.getElementById("canvasQuiz").value;
+    var msg = document.getElementById("canvasApiMsg");
+    msg.textContent = "Importing quiz questions from Canvas…";
+    try {
+      var res = await fetch("/api/canvas/import", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain: domain, token: token, courseId: courseId, quizId: quizId })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Import failed.");
+      sessionStorage.setItem("copytrap:importedDraft", JSON.stringify(data.quiz));
+      location.href = "builder.html?imported=1";
+    } catch (err) {
+      msg.textContent = err.message;
+    }
+  });
+
+  init().catch(function () {});
+})();
+</script>
+</body>
+</html>

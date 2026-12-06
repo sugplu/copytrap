@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Classroom Join Screen · CopyTrap</title>
+<link rel="stylesheet" href="teacher.css">
+<style>
+  body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+  .proj-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,.1); flex-wrap: wrap; }
+  .proj-main { flex: 1; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: center; max-width: 1120px; width: 100%; margin: 0 auto; padding: 32px 24px; }
+  @media (max-width: 860px) { .proj-main { grid-template-columns: 1fr; text-align: center; } }
+  .quiz-heading { font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; }
+  .step-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; }
+  .join-url { font-size: clamp(18px, 2.4vw, 26px); font-weight: 700; color: #93c5fd; word-break: break-all; }
+  .big-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(46px, 7vw, 76px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 6px 0; }
+  .qr-card { background: #fff; color: #0f172a; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .qr-card img, .qr-card svg { width: 280px; height: 280px; max-width: 100%; }
+  .live-pills { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .stat-pill { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+  .btn-dark { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); color: #fff; }
+  .btn-dark:hover { background: rgba(255,255,255,.18); }
+  .btn-dark.active { background: #2563eb; border-color: #2563eb; }
+</style>
+</head>
+<body>
+<header class="proj-top">
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="brand-mark">CT</span>
+    <strong>CopyTrap Classroom Display</strong>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-dark btn-sm" data-sess="open" type="button">Open</button>
+    <button class="btn btn-dark btn-sm" data-sess="paused" type="button">Pause</button>
+    <button class="btn btn-dark btn-sm" data-sess="closed" type="button">Lock</button>
+    <button class="btn btn-dark btn-sm" id="timer15Btn" type="button">15m Timer</button>
+    <button class="btn btn-dark btn-sm" id="timerAddBtn" type="button">+5m</button>
+    <button class="btn btn-dark btn-sm" id="rotateBtn" type="button">New Code</button>
+    <a class="btn btn-dark btn-sm" id="dashLink" href="teacher.html">Teacher Dashboard</a>
+    <a class="btn btn-dark btn-sm" href="/">Library</a>
+  </div>
+</header>
+
+<main class="proj-main">
+  <div>
+    <h1 class="quiz-heading" id="quizTitle">Loading quiz…</h1>
+    <div class="step-box">
+      <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;font-weight:700">1. Go to</div>
+      <div class="join-url" id="joinUrl">—</div>
+    </div>
+    <div class="step-box">
+      <div style="font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8;font-weight:700">2. Enter join code</div>
+      <div class="big-code" id="joinCode">------</div>
+    </div>
+    <div class="live-pills">
+      <span class="stat-pill" id="joinedCount">0 students joined</span>
+      <span class="stat-pill" id="submittedCount">0 submitted</span>
+      <span class="stat-pill" id="roomStatus">Status: Open</span>
+      <span class="stat-pill" id="timerPill" hidden>Timer: --:--</span>
+    </div>
+    <p id="lanHint" style="color:#94a3b8;font-size:13px;margin-top:14px"></p>
+  </div>
+  <div class="qr-card">
+    <div id="qrBox" style="min-height:260px;display:grid;place-items:center">Loading QR…</div>
+    <div style="margin-top:10px;font-weight:700;font-size:15px">Scan with camera or Chromebook</div>
+    <div style="font-size:12px;color:#64748b;margin-top:2px" id="qrSub">Direct join link</div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var quizId = new URLSearchParams(location.search).get("quiz") || "demo";
+  document.getElementById("dashLink").href = "teacher.html?quiz=" + encodeURIComponent(quizId);
+  var studentOrigin = "";
+  var lastQrText = "";
+
+  async function refresh() {
+    var [clsRes, sumRes] = await Promise.all([
+      fetch("/api/classroom", { cache: "no-store" }),
+      fetch("/api/summary?quiz=" + encodeURIComponent(quizId), { cache: "no-store" })
+    ]);
+    var cls = await clsRes.json();
+    var sum = await sumRes.json();
+    studentOrigin = cls.studentOrigin || "";
+    var base = studentOrigin || location.origin;
+    var sess = sum.session || {};
+    var code = sess.code || "";
+    var directUrl = base + "/join.html?code=" + encodeURIComponent(code);
+
+    document.getElementById("quizTitle").textContent = sum.title || quizId;
+    document.getElementById("joinUrl").textContent = base + "/join";
+    document.getElementById("joinCode").textContent = code;
+    document.getElementById("joinedCount").textContent = (sum.students || []).length + " student(s) active";
+    var subCount = (sum.students || []).filter(function (s) { return s.submitted; }).length;
+    document.getElementById("submittedCount").textContent = subCount + " submitted";
+    document.getElementById("roomStatus").textContent = "Room: " + (sess.status || "open").toUpperCase();
+    var tp = document.getElementById("timerPill");
+    if (sess.remainingSeconds !== null && sess.remainingSeconds !== undefined) {
+      tp.hidden = false;
+      tp.textContent = "Timer: " + Math.floor(sess.remainingSeconds / 60) + ":" + String(sess.remainingSeconds % 60).padStart(2, "0");
+    } else {
+      tp.hidden = true;
+    }
+    document.querySelectorAll("[data-sess]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-sess") === (sess.status || "open"));
+    });
+    document.getElementById("lanHint").textContent = studentOrigin
+      ? "Classroom LAN sharing is active on " + studentOrigin
+      : "Local preview mode. Run Start Classroom.command so student laptops on your Wi-Fi can reach this address.";
+
+    if (directUrl !== lastQrText) {
+      lastQrText = directUrl;
+      var qrRes = await fetch("/api/qr.svg?text=" + encodeURIComponent(directUrl), { cache: "no-store" });
+      if (qrRes.ok) document.getElementById("qrBox").innerHTML = await qrRes.text();
+    }
+  }
+
+  document.querySelectorAll("[data-sess]").forEach(function (btn) {
+    btn.addEventListener("click", async function () {
+      await fetch("/api/session/" + encodeURIComponent(quizId), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: btn.getAttribute("data-sess") })
+      });
+      refresh();
+    });
+  });
+
+  document.getElementById("rotateBtn").addEventListener("click", async function () {
+    await fetch("/api/session/" + encodeURIComponent(quizId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rotateCode: true })
+    });
+    refresh();
+  });
+
+  async function patchTimer(payload) {
+    await fetch("/api/session/" + encodeURIComponent(quizId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    refresh();
+  }
+  document.getElementById("timer15Btn").addEventListener("click", function () { patchTimer({ timerMinutes: 15, startTimer: true }); });
+  document.getElementById("timerAddBtn").addEventListener("click", function () { patchTimer({ addMinutes: 5 }); });
+
+  refresh().catch(function () {});
+  setInterval(refresh, 2000);
+})();
+</script>
+</body>
+</html>

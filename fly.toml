@@ -1,0 +1,25 @@
+app = "copytrap-canvas"
+primary_region = "sjc"
+
+[env]
+  COPYTRAP_CLOUD = "1"
+  COPYTRAP_DATA = "/data"
+  PORT = "7410"
+
+[http_service]
+  internal_port = 7410
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
+[[mounts]]
+  source = "copytrap_data"
+  destination = "/data"

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: copytrap-canvas
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: COPYTRAP_CLOUD
+        value: "1"
+      - key: COPYTRAP_TEACHER_PASSWORD
+        generateValue: true
+      - key: COPYTRAP_DATA
+        value: /var/data/copytrap
+    disk:
+      name: copytrap-data
+      mountPath: /var/data/copytrap
+      sizeGB: 1
