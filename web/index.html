@@ -1,147 +1,138 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz library · TeachA.i.d</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#182f31;font:16px/1.5 "DM Sans",-apple-system,sans-serif}header,main,footer{max-width:1040px;margin:auto;padding:22px 5%}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #c4cfca}header strong{font-size:22px;letter-spacing:-1px}.nav-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap}main{padding-top:42px}h1{font:clamp(36px,6vw,64px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0}h2{margin:0;font-size:20px}p{color:#465b59}.intro{margin-bottom:24px}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.primary{display:inline-block;background:#205b51;color:white;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600}.secondary{display:inline-block;background:white;color:#16574e;border:1px solid #b4c3bc;padding:9px 16px;border-radius:6px;text-decoration:none;font-weight:600;cursor:pointer;font:inherit}article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:20px 0;border-top:1px solid #c4cfca}.quiz-meta{font-size:13px;color:#465b59;margin-top:3px}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px}.pill-open{background:#dcfce7;color:#166534}.pill-paused{background:#fef3c7;color:#92400e}.pill-closed{background:#fee2e2;color:#991b1b}.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#e8ede9;padding:1px 6px;border-radius:4px;font-weight:700;color:#182f31}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}a,button{color:#16574e}button{font:inherit;background:white;border:1px solid #b4c3bc;padding:6px 12px;border-radius:5px;cursor:pointer}#share{width:100%;padding:8px;font:inherit;margin-top:10px}footer{padding-top:40px;font-size:14px}
-</style></head><body><header><strong>TeachA.i.d</strong><nav class="nav-links"><a href="canvas.html">Canvas &amp; LTI Hub</a><a href="demo.html">Try the CopyTrap demo</a><a href="join.html">Student join page</a></nav></header>
-<main><h1>Quiz library</h1><p class="intro">Create a CopyTrap quiz, import from Canvas QTI, project a classroom join code, and review student work.</p>
-<div class="toolbar"><a class="primary" href="builder.html">Create quiz</a><label class="secondary" style="display:inline-flex;align-items:center;gap:6px">Import Canvas QTI / CSV<input id="qtiImport" type="file" accept=".zip,.xml,.csv,.json" hidden></label><a class="secondary" href="canvas.html">Connect Canvas LMS</a></div>
-<p id="mode"></p><section id="list" aria-label="Saved quizzes"></section><p id="status" role="status"></p><input id="share" aria-label="Student link" hidden readonly>
-<section id="templatesWrap" style="margin-top:42px;padding-top:24px;border-top:1px solid #c4cfca">
-  <h2 style="font-size:22px;margin-bottom:4px">Starter Curriculum Templates</h2>
-  <p style="margin:0 0 16px;font-size:14px">Ready-to-teach quizzes with pre-verified look-alike questions. Add one to your library to customize or project immediately.</p>
-  <div id="templateGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px"></div>
-</section>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Quizzes · CopyTrap</title>
+<link rel="stylesheet" href="teacher.css">
+</head><body>
+<div id="appbar" data-active="quizzes"></div>
+<main class="page">
+  <div class="page-head">
+    <div>
+      <h1>My Quizzes</h1>
+      <p>Give a quiz in class. If a student copies a question into AI, CopyTrap shows you.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label class="btn btn-lg btn-pill" title="A Canvas quiz export (.zip or .xml) or a spreadsheet (.csv)">Import a quiz<input id="qtiImport" type="file" accept=".zip,.xml,.csv,.json" hidden></label>
+      <a class="btn btn-primary btn-lg btn-pill" href="builder.html">+ Create quiz</a>
+    </div>
+  </div>
+
+  <div class="steps" aria-label="How to give a quiz">
+    <div class="step"><span class="step-num">1</span><div><b>Pick a quiz</b><span>Use one below, add a ready-made quiz, or create your own.</span></div></div>
+    <div class="step"><span class="step-num">2</span><div><b>Press Start</b><span>Put the join code on your board. Students go to the link and type it in.</span></div></div>
+    <div class="step"><span class="step-num">3</span><div><b>Check Results</b><span>See scores, and who most likely used AI, as students work.</span></div></div>
+  </div>
+
+  <p id="mode" class="help-tip"></p>
+  <section id="list" class="quiz-grid" aria-label="Your quizzes"></section>
+  <input id="share" aria-label="Student link" hidden readonly style="width:100%;margin-top:12px;padding:8px;font:inherit;border:1px solid var(--border);border-radius:8px">
+  <p id="status" role="status" class="help-tip"></p>
+
+  <h2 class="section-title">Ready-made quizzes</h2>
+  <p class="section-sub">Already set up with AI traps. Add one, then edit it to fit your class.</p>
+  <div id="templateGrid" class="tpl-grid"></div>
 </main>
-<footer><a href="https://dominares.org">Made by Dominares</a></footer>
+<script src="app.js"></script>
 <script>
 const list = document.querySelector('#list');
 const statusLine = document.querySelector('#status');
+const COLORS = ['#1e6fd9', '#0f8a5f', '#c2410c', '#7c3aed', '#0e7490', '#be185d', '#4d7c0f', '#b45309'];
+const STATUS = { open: ['chip-open', 'Students can join'], paused: ['chip-paused', 'Paused'], closed: ['chip-closed', 'Closed'] };
+function color(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+function el(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; }
+function toast(msg) {
+  statusLine.textContent = msg;
+  const t = el('div', { className: 'toast', textContent: msg });
+  document.body.append(t); setTimeout(() => t.remove(), 2600);
+}
 async function read(path) {
   const response = await fetch(path);
-  if (!response.ok) throw new Error('Unable to load the library. Refresh to try again.');
+  if (!response.ok) throw new Error('Could not load your quizzes. Refresh the page to try again.');
   return response.json();
-}
-function link(text, url) {
-  const a = document.createElement('a');
-  a.textContent = text;
-  a.href = url;
-  return a;
 }
 async function load() {
   const [library, classroom, tplData] = await Promise.all([
-    read('/api/quizzes'),
-    read('/api/classroom'),
-    read('/api/templates').catch(() => ({ templates: [] }))
+    read('/api/quizzes'), read('/api/classroom'), read('/api/templates').catch(() => ({ templates: [] }))
   ]);
-  document.querySelector('#mode').textContent = classroom.studentOrigin
-    ? 'Classroom sharing is on (' + classroom.studentOrigin + '). Students can join with a link, join code, or QR code.'
-    : 'Local preview. To share across Chromebooks or student devices, open Start Classroom.command on the teacher computer.';
+  document.querySelector('#mode').textContent = classroom.cloud ? ''
+    : classroom.studentOrigin
+      ? 'Classroom sharing is on. Students on your school Wi-Fi join at ' + classroom.studentOrigin + '/join'
+      : 'Preview mode: only this computer can open quizzes. To let students join, open the CopyTrap Classroom app.';
   list.innerHTML = '';
+  if (!library.quizzes.length) {
+    list.append(el('div', { className: 'empty-big' }, 'No quizzes yet. Press "+ Create quiz" or add a ready-made quiz below.'));
+  }
   for (const quiz of library.quizzes) {
     const query = '?quiz=' + encodeURIComponent(quiz.id);
-    const row = document.createElement('article');
-    const info = document.createElement('div');
-    const title = document.createElement('h2');
-    title.textContent = quiz.title;
-    const meta = document.createElement('div');
-    meta.className = 'quiz-meta';
     const sess = quiz.session || {};
-    const status = sess.status || 'open';
-    const codeHtml = sess.code ? 'Join code <span class="code">' + sess.code + '</span> ' : '';
-    const qCount = quiz.questionCount ? quiz.questionCount + ' questions · ' : '';
-    meta.innerHTML = qCount + codeHtml + '<span class="pill pill-' + status + '">' + status + '</span>';
-    info.append(title, meta);
+    const [chipClass, chipText] = STATUS[sess.status || 'open'] || STATUS.open;
+    const banner = el('div', { className: 'qcard-banner' },
+      el('h2', { textContent: quiz.title }),
+      el('small', { textContent: (quiz.questionCount || 0) + ' questions' + (quiz.readOnly ? ' · Sample' : '') }));
+    banner.style.background = color(quiz.id);
+    const code = el('div', { className: 'qcard-code' },
+      el('span', {}, 'Join code ', el('strong', { textContent: sess.code || '------' })),
+      el('span', { className: 'chip ' + chipClass, textContent: chipText }));
+    const start = el('a', { className: 'btn btn-primary btn-pill', href: 'projector.html' + query, textContent: '▶ Start' });
+    start.title = 'Show the join code on your classroom screen';
+    const results = el('a', { className: 'btn btn-pill', href: 'teacher.html' + query, textContent: 'Results' });
+    const body = el('div', { className: 'qcard-body' }, code, el('div', { className: 'qcard-actions' }, start, results));
 
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(
-      link('Project join screen', 'projector.html' + query),
-      link('Results', 'teacher.html' + query),
-      link('Edit', 'builder.html' + query),
-      link('Canvas QTI', '/api/export/qti' + query),
-      link('Download CSV', '/api/results.csv' + query)
-    );
     const student = (classroom.studentOrigin || location.origin) + '/quiz.html' + query;
-    if (classroom.studentOrigin) {
-      const button = document.createElement('button');
-      button.textContent = 'Copy student link';
-      button.onclick = async () => {
-        const field = document.querySelector('#share');
-        field.value = student;
-        field.hidden = false;
-        field.select();
-        try { await navigator.clipboard.writeText(student); statusLine.textContent = 'Student link copied.'; }
-        catch { statusLine.textContent = 'Copy the selected student link.'; }
-      };
-      actions.append(button);
-    } else actions.append(link('Preview quiz', student));
-    row.append(info, actions);
-    list.append(row);
+    const copy = el('button', { type: 'button', textContent: 'Copy student link' });
+    copy.onclick = async () => {
+      const field = document.querySelector('#share');
+      field.value = student; field.hidden = false; field.select();
+      try { await navigator.clipboard.writeText(student); toast('Student link copied. Paste it into Canvas or Google Classroom.'); }
+      catch { statusLine.textContent = 'Copy the highlighted student link.'; }
+    };
+    const more = el('div', { className: 'qcard-more' },
+      el('a', { href: 'builder.html' + query, textContent: quiz.readOnly ? 'Make a copy to edit' : 'Edit' }),
+      copy,
+      el('a', { href: '/api/export/qti' + query, textContent: 'Download for Canvas', title: 'A file you can import into Canvas Quizzes' }),
+      el('a', { href: '/api/results.csv' + query, textContent: 'Grades spreadsheet' }));
+    list.append(el('article', { className: 'qcard' }, banner, body, more));
   }
 
   const grid = document.querySelector('#templateGrid');
   grid.innerHTML = '';
+  const have = new Set(library.quizzes.map(q => q.id));
   for (const tpl of (tplData.templates || [])) {
-    const card = document.createElement('div');
-    card.style.cssText = 'background:white;border:1px solid #c4cfca;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;justify-content:space-between';
-    const top = document.createElement('div');
-    const tag = document.createElement('div');
-    tag.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#205b51';
-    tag.textContent = tpl.subject + (tpl.grade ? ' · ' + tpl.grade : '');
-    const name = document.createElement('div');
-    name.style.cssText = 'font-weight:700;font-size:15px;margin-top:2px';
-    name.textContent = tpl.title;
-    const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:12px;color:#465b59;margin-top:2px';
-    sub.textContent = tpl.questionCount + ' protected questions with decoys';
-    top.append(tag, name, sub);
-    const addBtn = document.createElement('button');
-    addBtn.textContent = 'Add to My Quizzes';
-    addBtn.onclick = async () => {
-      addBtn.disabled = true;
-      addBtn.textContent = 'Adding…';
+    const add = el('button', { type: 'button', className: 'btn btn-pill' });
+    const added = have.has(tpl.id);
+    add.textContent = added ? '✓ In My Quizzes' : '+ Add to My Quizzes';
+    add.disabled = added;
+    add.onclick = async () => {
+      add.disabled = true; add.textContent = 'Adding…';
       try {
-        const res = await fetch('/api/templates/clone', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: tpl.id })
-        });
+        const res = await fetch('/api/templates/clone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: tpl.id }) });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Could not add template.');
-        statusLine.textContent = 'Added "' + data.title + '" to your quiz library.';
+        if (!res.ok) throw new Error(data.error || 'Could not add this quiz.');
+        toast('Added "' + data.title + '" to My Quizzes.');
         await load();
-      } catch (err) {
-        statusLine.textContent = err.message;
-        addBtn.disabled = false;
-        addBtn.textContent = 'Add to My Quizzes';
-      }
+      } catch (err) { toast(err.message); add.disabled = false; add.textContent = '+ Add to My Quizzes'; }
     };
-    card.append(top, addBtn);
-    grid.append(card);
+    grid.append(el('div', { className: 'tpl' },
+      el('div', { className: 'tpl-tag', textContent: tpl.subject + (tpl.grade ? ' · ' + tpl.grade : '') }),
+      el('div', { className: 'tpl-title', textContent: tpl.title }),
+      el('div', { className: 'tpl-sub', textContent: tpl.questionCount + ' questions' }),
+      add));
   }
 }
 document.querySelector('#qtiImport').addEventListener('change', async (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
-  statusLine.textContent = 'Importing ' + file.name + '…';
+  toast('Importing ' + file.name + '…');
   try {
-    const buf = await file.arrayBuffer();
-    const bytes = new Uint8Array(buf);
+    const bytes = new Uint8Array(await file.arrayBuffer());
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const res = await fetch('/api/import/qti', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: file.name, contentBase64: btoa(bin) })
-    });
+    const res = await fetch('/api/import/qti', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: file.name, contentBase64: btoa(bin) }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Import failed.');
     sessionStorage.setItem('copytrap:importedDraft', JSON.stringify(data.quiz));
     location.href = 'builder.html?imported=1';
-  } catch (err) {
-    statusLine.textContent = 'Import failed: ' + err.message;
-  } finally {
-    e.target.value = '';
-  }
+  } catch (err) { toast('Could not import that file: ' + err.message); }
+  finally { e.target.value = ''; }
 });
 load().catch(error => { statusLine.textContent = error.message; });
 </script></body></html>

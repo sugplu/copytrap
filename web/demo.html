@@ -8,24 +8,24 @@
 </head>
 <body>
   <div class="demo-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">CT</span>
+    <div id="appbar" data-active="help"></div>
+    <div class="page" style="padding-bottom:0">
+      <div class="page-head" style="margin-bottom:0">
         <div>
-          <h1 class="brand-title">CopyTrap Live Demo</h1>
-          <div class="brand-sub">Student Quiz (Left) · Ask AI &amp; Teacher Telemetry (Right)</div>
+          <h1>See how it works</h1>
+          <p>Left: what a student sees. Right: an AI chat and what you, the teacher, see.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="resetDemoBtn" class="btn btn-pill" type="button">Start over</button>
+          <a class="btn btn-primary btn-pill" href="teacher.html?quiz=demo">Open the Results page</a>
         </div>
       </div>
-      <div class="topbar-actions">
-        <button id="resetDemoBtn" class="btn btn-danger" type="button">Reset Demo</button>
-        <a class="btn btn-primary" href="teacher.html?quiz=demo">Full Teacher Dashboard</a>
-      </div>
-    </header>
+    </div>
 
     <div class="demo-steps">
       <span class="demo-step-pill"><span class="demo-step-num">1</span> Highlight &amp; copy a question on the left</span>
       <span class="demo-step-pill"><span class="demo-step-num">2</span> Paste into "Ask AI" on the right</span>
-      <span class="demo-step-pill"><span class="demo-step-num">3</span> Watch the decoy fool the AI &amp; tally for the teacher</span>
+      <span class="demo-step-pill"><span class="demo-step-num">3</span> Pick the AI's answer and watch the teacher view</span>
     </div>
 
     <div class="demo-split">
@@ -70,7 +70,7 @@
 
         <div class="card telemetry-panel">
           <div class="card-header">
-            <h2 class="card-title">Live Teacher Telemetry</h2>
+            <h2 class="card-title">What the teacher sees</h2>
             <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;" class="muted">
               <span class="live-dot"></span>
               <span id="telemetryStatus">Polling…</span>
@@ -84,21 +84,21 @@
                 <div class="mini-stat-val" id="statCopies">0</div>
               </div>
               <div class="mini-stat">
-                <div class="mini-stat-label">Chars Copied</div>
+                <div class="mini-stat-label">Characters copied</div>
                 <div class="mini-stat-val" id="statChars">0</div>
               </div>
               <div class="mini-stat">
-                <div class="mini-stat-label">Trap Hits</div>
+                <div class="mini-stat-label">AI trap answers</div>
                 <div class="mini-stat-val" id="statTraps">0</div>
               </div>
               <div class="mini-stat">
-                <div class="mini-stat-label">Risk</div>
+                <div class="mini-stat-label">AI check</div>
                 <div style="margin-top:4px;" id="statRisk"><span class="badge badge-low">Low</span></div>
               </div>
             </div>
 
             <div id="demoTimeline" class="timeline" style="max-height:240px;">
-              <div class="empty-state">No events yet. Copy a question on the left to watch live telemetry.</div>
+              <div class="empty-state">No events yet. Copy a question on the left to see it show up here.</div>
             </div>
           </div>
         </div>
@@ -106,7 +106,8 @@
     </div>
   </div>
 
-  <script>
+  <script src="app.js"></script>
+<script>
     (function () {
       const QUIZ_ID = "demo";
       const STUDENT_NAME = "Demo Student";
@@ -212,7 +213,7 @@
           statChars.textContent = "0";
           statTraps.textContent = "0";
           statRisk.innerHTML = riskBadgeHtml("low");
-          demoTimeline.innerHTML = '<div class="empty-state">No events yet. Copy a question on the left to watch live telemetry.</div>';
+          demoTimeline.innerHTML = '<div class="empty-state">No events yet. Copy a question on the left to see it show up here.</div>';
           return;
         }
 

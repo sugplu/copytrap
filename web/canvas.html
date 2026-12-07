@@ -21,42 +21,52 @@
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark">CT</span>
+<div id="appbar" data-active="canvas"></div>
+<div class="page" style="padding-bottom:0">
+  <div class="page-head" style="margin-bottom:0">
     <div>
-      <h1 class="brand-title">CopyTrap for Canvas LMS</h1>
-      <div class="brand-sub">LTI 1.3 Advantage · Canvas QTI 1.2/2.1 · Direct REST API Sync</div>
+      <h1>Use CopyTrap with Canvas</h1>
+      <p>Pick the way that fits you. Most teachers start with the first one.</p>
     </div>
   </div>
-  <div class="topbar-actions">
-    <a class="btn" href="/">Quiz library</a>
-    <a class="btn" href="builder.html">Quiz Builder</a>
-    <a class="btn" href="teacher.html">Teacher Dashboard</a>
-    <a class="btn btn-primary" href="demo.html">Split-Screen Demo</a>
-  </div>
-</header>
+</div>
 
-<main class="container hub-grid">
+<main class="container hub-grid" style="max-width:1120px;margin:0 auto;padding:18px 24px 60px">
   <section class="card">
     <div class="card-header">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <h2 class="card-title">Canvas Integration Workspace</h2>
+        
         <div class="tab-group" role="tablist">
-          <button class="tab-btn active" data-tab="lti" type="button">LTI 1.3 Sandbox</button>
-          <button class="tab-btn" data-tab="admin" type="button">Canvas Admin Setup (JSON)</button>
-          <button class="tab-btn" data-tab="qti" type="button">QTI .zip Import / Export</button>
-          <button class="tab-btn" data-tab="api" type="button">Canvas REST API Sync</button>
+          <button class="tab-btn active" data-tab="easy" type="button">1. Add a quiz link to my course</button>
+          <button class="tab-btn" data-tab="qti" type="button">2. Move quizzes in or out</button>
+          <button class="tab-btn" data-tab="api" type="button">3. Import from my Canvas course</button>
+          <button class="tab-btn" data-tab="admin" type="button">4. Ask my school's Canvas admin</button>
+          <button class="tab-btn" data-tab="lti" type="button">Practice Canvas</button>
         </div>
       </div>
-      <span class="pill-ok">Zero Spyware · FERPA-Aligned</span>
+      <span class="pill-ok">No cameras · No spyware</span>
     </div>
 
     <!-- TAB 1: LTI 1.3 SANDBOX -->
-    <div class="card-body tab-pane" id="pane-lti">
+    <div class="card-body tab-pane" id="pane-easy">
+      <p style="margin-top:0">Works with any Canvas account, including the free one. Takes about a minute.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+        <label style="font-weight:600;font-size:14px">Quiz <select id="easyQuiz" class="input-sm" style="height:36px;margin-left:6px"></select></label>
+        <button id="easyCopy" class="btn btn-primary btn-pill" type="button">Copy student link</button>
+        <span id="easyMsg" class="muted" style="font-size:13px"></span>
+      </div>
+      <input id="easyLink" readonly style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px">
+      <div class="steps" style="margin-bottom:0">
+        <div class="step"><span class="step-num">1</span><div><b>In Canvas, open Modules</b><span>Go to your course, then Modules. Click the <b>+</b> on a module.</span></div></div>
+        <div class="step"><span class="step-num">2</span><div><b>Choose "External URL"</b><span>Paste the student link. Give it a name like "Unit 3 Quiz". Check <b>Load in a new tab</b>.</span></div></div>
+        <div class="step"><span class="step-num">3</span><div><b>Publish it</b><span>Students click it in Canvas, type their name and take the quiz. You see results in CopyTrap.</span></div></div>
+      </div>
+      <p class="help-tip" style="margin-bottom:0">Grades: on the quiz's Results page, choose Download → Grades for Canvas gradebook, then in Canvas go to Grades → Import.</p>
+    </div>
+
+    <div class="card-body tab-pane" id="pane-lti" hidden>
       <p class="muted" style="margin-top:0;font-size:13px">
-        Experience how CopyTrap runs natively inside a Canvas Assignment via <strong>LTI 1.3 Advantage</strong>:
-        automatic Canvas student identity (no join gate), Deep Linking quiz selection for instructors, and Assignment &amp; Grade Services (AGS) score + integrity comment passback.
+        A pretend Canvas, so you can see what the full setup (option 4) feels like: students sign in through Canvas automatically, and scores and AI flags go into the Canvas gradebook. Nothing here touches your real Canvas.
       </p>
       <div class="two-col">
         <div>
@@ -69,17 +79,17 @@
             </label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-            <button id="simStudentBtn" class="btn btn-primary" type="button">Launch as Canvas Student</button>
-            <button id="simDeepLinkBtn" class="btn" type="button">Simulate Teacher Deep Linking</button>
-            <button id="simAgsBtn" class="btn" type="button">Run AGS Grade &amp; Integrity Passback</button>
+            <button id="simStudentBtn" class="btn btn-primary" type="button">Open as a student</button>
+            <button id="simDeepLinkBtn" class="btn" type="button">Add to an assignment (as teacher)</button>
+            <button id="simAgsBtn" class="btn" type="button">Send grades to Canvas</button>
           </div>
           <div class="card" style="box-shadow:none">
             <div class="card-header">
-              <strong style="font-size:13px">Canvas AGS &amp; SpeedGrader Passback</strong>
+              <strong style="font-size:13px">What Canvas receives</strong>
               <span class="muted" style="font-size:12px" id="agsCount">0 entries</span>
             </div>
             <div class="card-body" id="agsLogBox" style="max-height:250px;overflow-y:auto">
-              <div class="muted" style="font-size:12.5px">Take or copy in the embedded Canvas quiz on the right, then click <em>Run AGS Grade &amp; Integrity Passback</em> to preview what Canvas SpeedGrader receives.</div>
+              <div class="muted" style="font-size:12.5px">Take or copy in the embedded Canvas quiz on the right, then click <em>Send grades to Canvas</em> to preview what Canvas SpeedGrader receives.</div>
             </div>
           </div>
           <div id="speedGraderPreview" class="card" style="box-shadow:none;margin-top:12px;border-color:#bfdbfe;background:#f8fbff" hidden>
@@ -104,7 +114,8 @@
     <div class="card-body tab-pane" id="pane-admin" hidden>
       <div class="two-col">
         <div>
-          <h3 style="margin-top:0;font-size:16px">Install CopyTrap in Canvas (Admin / Developer Key)</h3>
+          <h3 style="margin-top:0;font-size:16px">For your school's Canvas admin</h3>
+          <p class="muted" style="font-size:13px;margin-top:0">This puts CopyTrap inside Canvas Assignments, so students sign in automatically and grades go straight to the gradebook. Only a Canvas admin can do it. Send them this page, or copy the setup below.</p>
           <ol style="font-size:13.5px;line-height:1.65;padding-left:20px;color:var(--text)">
             <li>In Canvas, open <strong>Admin → Developer Keys → + Developer Key → + LTI Key</strong>.</li>
             <li>Set <strong>Method</strong> to <strong>Paste JSON</strong> and paste the configuration on the right.</li>
@@ -141,25 +152,24 @@
     <div class="card-body tab-pane" id="pane-qti" hidden>
       <div class="two-col">
         <div class="card" style="box-shadow:none">
-          <div class="card-header"><strong style="font-size:14px">Import Canvas QTI (.zip or .xml) or CSV</strong></div>
+          <div class="card-header"><strong style="font-size:14px">Bring a Canvas quiz into CopyTrap</strong></div>
           <div class="card-body">
             <p class="muted" style="font-size:13px;margin-top:0">
-              In Canvas: <strong>Course Settings → Export Course Content → Quiz → Download QTI .zip</strong>.
-              Drop or select that file here to convert every multiple-choice question into a CopyTrap quiz ready for look-alike protection.
+              In Canvas, go to <strong>Settings → Export Course Content → Quiz</strong> and download the file. Choose that file here. CopyTrap copies the multiple-choice questions, and then you add AI traps. A spreadsheet (.csv) works too.
             </p>
             <input id="hubQtiInput" type="file" accept=".zip,.xml,.csv,.json" class="input-sm" style="width:100%">
             <p id="hubQtiMsg" class="muted" style="font-size:13px;margin-bottom:0"></p>
           </div>
         </div>
         <div class="card" style="box-shadow:none">
-          <div class="card-header"><strong style="font-size:14px">Export CopyTrap Quiz as Canvas QTI 1.2 (.zip)</strong></div>
+          <div class="card-header"><strong style="font-size:14px">Send a CopyTrap quiz to Canvas</strong></div>
           <div class="card-body">
             <p class="muted" style="font-size:13px;margin-top:0">
-              Download any CopyTrap quiz as a standard Canvas QTI 1.2 package (preserving CopyTrap look-alike metadata for round-trip portability).
+              Download a quiz file, then in Canvas go to <strong>Settings → Import Course Content → QTI .zip file</strong>. (Inside Canvas Quizzes the AI traps don't run. Use a quiz link, option 1, for that.)
             </p>
             <div style="display:flex;gap:8px;align-items:center">
               <select id="exportQuizPick" class="input-sm" style="flex:1"></select>
-              <a id="exportQtiBtn" class="btn btn-primary" href="/api/export/qti?quiz=demo">Download QTI .zip</a>
+              <a id="exportQtiBtn" class="btn btn-primary" href="/api/export/qti?quiz=demo">Download for Canvas</a>
             </div>
           </div>
         </div>
@@ -169,26 +179,26 @@
     <!-- TAB 4: CANVAS REST API SYNC -->
     <div class="card-body tab-pane" id="pane-api" hidden>
       <p class="muted" style="margin-top:0;font-size:13px">
-        Pull any Classic Quiz straight from your Canvas server using a Canvas personal access token (Account → Settings → New Access Token). Tokens are used per request and never stored on disk.
+        Copy a quiz straight from your Canvas course. You need a Canvas access token: in Canvas, click <strong>Account → Settings → + New Access Token</strong>. CopyTrap uses it once and never saves it.
       </p>
       <div class="two-col">
         <div class="field-row">
-          <label>Canvas Domain
-            <input id="canvasDomain" placeholder="myschool.instructure.com">
+          <label>Your Canvas web address
+            <input id="canvasDomain" placeholder="yourdistrict.instructure.com">
           </label>
-          <label>Canvas API Access Token
+          <label>Canvas access token
             <input id="canvasToken" type="password" placeholder="Paste Canvas access token">
           </label>
           <div style="display:flex;gap:8px">
-            <button id="loadCoursesBtn" class="btn btn-primary" type="button">Connect &amp; List Courses</button>
+            <button id="loadCoursesBtn" class="btn btn-primary" type="button">Show my courses</button>
           </div>
           <label>Course
             <select id="canvasCourse"><option value="">Connect first…</option></select>
           </label>
-          <label>Canvas Quiz
+          <label>Quiz
             <select id="canvasQuiz"><option value="">Select a course…</option></select>
           </label>
-          <button id="importCanvasQuizBtn" class="btn" type="button" disabled>Import Selected Quiz into CopyTrap</button>
+          <button id="importCanvasQuizBtn" class="btn" type="button" disabled>Copy this quiz into CopyTrap</button>
           <p id="canvasApiMsg" class="muted" style="font-size:13px;margin:0"></p>
         </div>
         <div class="card" style="box-shadow:none">
@@ -207,6 +217,7 @@
   </section>
 </main>
 
+<script src="app.js"></script>
 <script>
 (function () {
   var quizzes = [];
@@ -234,6 +245,18 @@
     quizzes = qData.quizzes || [];
     var opts = quizzes.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.title) + " (" + esc(q.id) + ")</option>"; }).join("");
     document.getElementById("simQuiz").innerHTML = opts;
+    var easyQuiz = document.getElementById("easyQuiz");
+    easyQuiz.innerHTML = quizzes.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.title) + "</option>"; }).join("");
+    var origin = location.origin;
+    try { var cls = await (await fetch("/api/classroom", { cache: "no-store" })).json(); origin = cls.studentOrigin || origin; } catch (e) {}
+    function easyUpdate() { document.getElementById("easyLink").value = origin + "/quiz.html?quiz=" + encodeURIComponent(easyQuiz.value || "demo"); }
+    easyQuiz.addEventListener("change", easyUpdate);
+    easyUpdate();
+    document.getElementById("easyCopy").addEventListener("click", async function () {
+      var f = document.getElementById("easyLink"); f.select();
+      try { await navigator.clipboard.writeText(f.value); document.getElementById("easyMsg").textContent = "Copied. Now paste it in Canvas."; }
+      catch (e) { document.getElementById("easyMsg").textContent = "Press Cmd+C (or Ctrl+C) to copy the highlighted link."; }
+    });
     document.getElementById("exportQuizPick").innerHTML = opts;
     document.getElementById("exportQtiBtn").href = "/api/export/qti?quiz=" + encodeURIComponent(document.getElementById("exportQuizPick").value || "demo");
 

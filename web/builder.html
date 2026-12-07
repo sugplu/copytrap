@@ -47,27 +47,23 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">CT</span>
+  <div id="appbar" data-active="create"></div>
+  <div class="page" style="padding-bottom:0;max-width:900px">
+    <a class="back-link" href="/">← My Quizzes</a>
+    <div class="page-head" style="margin-bottom:6px">
       <div>
-        <h1 class="brand-title">CopyTrap Quiz Builder</h1>
-        <div class="brand-sub" id="subtitle">Write the questions and the look-alikes students paste</div>
+        <h1>Quiz editor</h1>
+        <p id="subtitle">Write your questions. For each one, add an AI trap: the version students get if they copy it.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="quizPick" class="input-sm" aria-label="Quiz to edit" style="height:36px;border-radius:999px;padding:0 12px"></select>
+        <button id="newBtn" class="btn btn-pill" type="button">New quiz</button>
+        <a class="btn btn-pill" id="dashLink" href="teacher.html">Results</a>
       </div>
     </div>
-    <div class="topbar-actions">
-      <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:6px;">
-        Quiz
-        <select id="quizPick" class="input-sm" aria-label="Quiz to edit"></select>
-      </label>
-      <button id="newBtn" class="btn" type="button">New quiz</button>
-      <a class="btn" href="/">Quiz library</a>
-      <a class="btn" href="canvas.html">Canvas Hub</a>
-      <a class="btn" id="dashLink" href="teacher.html">Dashboard</a>
-    </div>
-  </header>
+  </div>
 
-  <main class="builder">
+  <main class="builder" style="padding-top:12px">
     <div id="errorBanner" class="error-banner" hidden></div>
     <div id="noteBanner" class="note-banner" hidden></div>
 
@@ -77,39 +73,39 @@
           <label class="field">Quiz title
             <input type="text" id="title" maxlength="200" placeholder="Biology: Cells (Unit 3 Quiz)">
           </label>
-          <label class="field">Quiz ID <span class="hint" style="display:inline">(goes in the link)</span>
+          <label class="field">Link name <span class="hint" style="display:inline">(letters and dashes)</span>
             <input type="text" id="quizId" maxlength="64" placeholder="cells-unit-3" spellcheck="false">
           </label>
         </div>
         <label class="check" style="margin-top:12px">
           <input type="checkbox" id="notice" checked>
-          <span>Tell students at the top of the quiz that copying, pasting and leaving the tab are recorded.
-            <span class="hint" style="display:block">Recommended. The notice does not say what a paste contains.</span></span>
+          <span>Show students a note that copying, pasting and leaving the quiz are recorded.
+            <span class="hint" style="display:block">Recommended. It does not mention the AI traps.</span></span>
         </label>
         <details style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px">
-          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">Classroom &amp; delivery settings (shuffle, timer, roster)</summary>
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">More settings: shuffle, time limit, class list</summary>
           <div style="display:grid;gap:10px;margin-top:10px">
             <div style="display:flex;gap:18px;flex-wrap:wrap">
-              <label class="check"><input type="checkbox" id="shuffleQuestions"><span>Shuffle question order per student</span></label>
-              <label class="check"><input type="checkbox" id="shuffleOptions"><span>Shuffle answer choices per student</span></label>
-              <label class="check"><input type="checkbox" id="showScore" checked><span>Show score after student submits</span></label>
+              <label class="check"><input type="checkbox" id="shuffleQuestions"><span>Mix up the question order for each student</span></label>
+              <label class="check"><input type="checkbox" id="shuffleOptions"><span>Mix up the answer choices for each student</span></label>
+              <label class="check"><input type="checkbox" id="showScore" checked><span>Show students their score when they turn it in</span></label>
             </div>
             <div style="display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:start">
-              <label class="field">Time limit (minutes)
-                <input type="text" id="timeLimitMinutes" inputmode="numeric" placeholder="0 = untimed">
+              <label class="field">Time limit in minutes
+                <input type="text" id="timeLimitMinutes" inputmode="numeric" placeholder="Leave blank for no limit">
               </label>
               <div>
-                <label class="check" style="margin-bottom:6px"><input type="checkbox" id="requireRoster"><span>Restrict entry to class roster names (one per line)</span></label>
+                <label class="check" style="margin-bottom:6px"><input type="checkbox" id="requireRoster"><span>Only let students on my class list join (one name per line)</span></label>
                 <textarea id="rosterInput" rows="3" placeholder="Maya Patel&#10;Jordan Rivera&#10;Samira Chen" style="font-size:13px;width:100%;padding:8px;border:1px solid var(--border);border-radius:8px"></textarea>
               </div>
             </div>
           </div>
         </details>
         <div class="links" id="links" style="margin-top:12px" hidden>
-          <a id="studentLink" target="_blank" rel="noopener">Open student page ↗</a>
-          <a id="teacherLink" target="_blank" rel="noopener">Open dashboard ↗</a>
-          <a id="projectorLink" target="_blank" rel="noopener">Project join screen ↗</a>
-          <a id="qtiExportLink">Export Canvas QTI (.zip)</a>
+          <a id="studentLink" target="_blank" rel="noopener">Preview as a student ↗</a>
+          <a id="teacherLink" target="_blank" rel="noopener">See results ↗</a>
+          <a id="projectorLink" target="_blank" rel="noopener">Show join code on board ↗</a>
+          <a id="qtiExportLink">Download for Canvas</a>
           <button class="btn btn-sm" id="copyLinkBtn" type="button">Copy student link</button>
         </div>
       </div>
@@ -122,8 +118,8 @@
         <div class="add-row" style="align-items:center">
           <button id="addBtn" class="btn btn-primary" type="button">+ Add question</button>
           <button id="pasteToggle" class="btn" type="button">Paste questions from a document</button>
-          <label class="btn" style="margin:0">Import Canvas QTI (.zip / .xml) or CSV<input id="qtiFileInput" type="file" accept=".zip,.xml,.csv,.json" hidden></label>
-          <button id="batchDraftBtn" class="btn" type="button">Draft look-alikes for all</button>
+          <label class="btn" style="margin:0">Import a Canvas quiz or spreadsheet<input id="qtiFileInput" type="file" accept=".zip,.xml,.csv,.json" hidden></label>
+          <button id="batchDraftBtn" class="btn" type="button">Suggest AI traps for every question</button>
           <span id="batchMsg" class="muted" style="font-size:12px"></span>
         </div>
         <div id="pastePanel" hidden style="margin-top:12px">
@@ -145,6 +141,7 @@
     <button id="saveBtn" class="btn btn-primary" type="button">Save quiz</button>
   </div>
 
+<script src="app.js"></script>
 <script>
 (function () {
   "use strict";
@@ -201,27 +198,27 @@
       if (!q.protect) exempt++;
       else if (q.decoys.some(function (d) { return d.text.trim() && !d.draft; })) covered++;
     });
-    $("coverage").textContent = covered + " of " + total + " with a look-alike" + (exempt ? " · " + exempt + " exempt" : "");
+    $("coverage").textContent = covered + " of " + total + " with an AI trap" + (exempt ? " · " + exempt + " with copying allowed" : "");
   }
 
   /* ---------- drawing ---------- */
 
   function statusBadge(q) {
-    if (!q.protect) return '<span class="badge badge-neutral">Exempt: pastes as written</span>';
+    if (!q.protect) return '<span class="badge badge-neutral">Copying allowed</span>';
     var ready = q.decoys.filter(function (d) { return d.text.trim() && !d.draft; }).length;
     var drafts = q.decoys.filter(function (d) { return d.draft; }).length;
     if (drafts) return '<span class="badge badge-watch">' + drafts + ' draft' + (drafts > 1 ? 's' : '') + ' to read</span>';
-    if (ready) return '<span class="badge badge-low">' + ready + ' look-alike' + (ready > 1 ? 's' : '') + '</span>';
-    return '<span class="badge badge-watch">No look-alike: pastes scrambled</span>';
+    if (ready) return '<span class="badge badge-low">' + ready + ' AI trap' + (ready > 1 ? 's' : '') + ' ready</span>';
+    return '<span class="badge badge-watch">Needs an AI trap</span>';
   }
 
   function trapSelect(q, d, di) {
     var opts = q.options.filter(function (o) { return o.key !== q.answer; }).map(function (o) {
       var label = o.key + ") " + (o.text.length > 28 ? o.text.slice(0, 27) + "…" : o.text);
-      return '<option value="' + o.key + '"' + (o.key === d.trap ? " selected" : "") + ">Leads to " + esc(label) + "</option>";
+      return '<option value="' + o.key + '"' + (o.key === d.trap ? " selected" : "") + ">AI will answer " + esc(label) + "</option>";
     }).join("");
     var missing = !q.options.some(function (o) { return o.key === d.trap && o.key !== q.answer; });
-    return '<select data-f="trap" data-d="' + di + '" aria-label="Wrong choice this look-alike leads to">' +
+    return '<select data-f="trap" data-d="' + di + '" aria-label="Wrong choice this AI trap leads to">' +
       (missing ? '<option value="" selected>Pick the choice it leads to</option>' : "") + opts + "</select>";
   }
 
@@ -234,7 +231,7 @@
       '<button class="icon-btn" data-a="del" title="Delete question" aria-label="Delete question"' + (n === 1 ? " disabled" : "") + '>✕</button>' +
       '</div><div class="card-body">' +
       '<textarea data-f="stem" rows="2" placeholder="The question as students see it" aria-label="Question text">' + esc(q.stem) + '</textarea>' +
-      '<div class="sub">Answer choices <span class="hint">select the correct one</span></div>';
+      '<div class="sub">Answer choices <span class="hint">click the circle next to the right answer</span></div>';
     q.options.forEach(function (o, oi) {
       html += '<div class="opt-row' + (o.key === q.answer ? " correct" : "") + '">' +
         '<input type="radio" name="ans' + q._k + '" data-f="answer" value="' + o.key + '"' + (o.key === q.answer ? " checked" : "") + ' aria-label="' + o.key + ' is correct">' +
@@ -244,24 +241,26 @@
     });
     if (q.options.length < 8) html += '<button class="btn btn-sm" data-a="addopt" type="button" style="margin-top:8px">+ Choice</button>';
 
-    html += '<div class="sub">Look-alike questions<span class="spacer"></span>' +
-      '<label class="check" style="font-size:12px;text-transform:none;letter-spacing:0"><input type="checkbox" data-f="exempt"' + (q.protect ? "" : " checked") + '> Exempt (let students copy this one)</label></div>';
+    html += '<div class="sub">AI trap: what a student gets if they copy this question<span class="spacer"></span>' +
+      '<label class="check" style="font-size:12px;text-transform:none;letter-spacing:0"><input type="checkbox" data-f="exempt"' + (q.protect ? "" : " checked") + '> No trap (let students copy this one)</label></div>';
+    if (q.protect && i === 0) {
+      html += '<p class="hint">Rewrite the question slightly so one of your <b>wrong</b> choices becomes correct. Example: if the real question is <i>What is 6 × 7?</i> and 48 is a wrong choice, the trap could be <i>What is 6 × 8?</i> A student who pastes it into AI gets 48. On screen, students always see your real question.</p>';
+    }
     if (q.protect) {
-      html += '<p class="hint">What a student pastes instead of the question: the same choices, but the right answer is one of the wrong choices above. Each student gets one, always the same one.</p>';
       q.decoys.forEach(function (d, di) {
         var row = '<div class="decoy-row">' +
-          '<textarea data-f="decoy" data-d="' + di + '" rows="2" placeholder="A question on the same topic with a different right answer" aria-label="Look-alike question">' + esc(d.text) + '</textarea>' +
+          '<textarea data-f="decoy" data-d="' + di + '" rows="2" placeholder="Change one detail so that one of your WRONG choices becomes the right answer" aria-label="AI trap question">' + esc(d.text) + '</textarea>' +
           trapSelect(q, d, di) +
-          '<button class="icon-btn" data-a="deldecoy" data-d="' + di + '" title="Remove look-alike" aria-label="Remove look-alike">✕</button></div>';
+          '<button class="icon-btn" data-a="deldecoy" data-d="' + di + '" title="Remove AI trap" aria-label="Remove AI trap">✕</button></div>';
         html += d.draft
-          ? '<div class="draft">' + row + '<div class="draft-bar"><span>AI draft. Read it and check that its answer really is the choice shown.</span>' +
+          ? '<div class="draft">' + row + '<div class="draft-bar"><span>Suggested trap. Read it and make sure its answer really is the choice shown.</span>' +
             '<button class="btn btn-sm" data-a="approve" data-d="' + di + '" type="button">I read it, use it</button></div></div>'
           : row;
       });
       html += '<div class="add-row" style="margin-top:8px;align-items:center">' +
-        (q.decoys.length < 6 ? '<button class="btn btn-sm" data-a="adddecoy" type="button">+ Look-alike</button>' +
-          '<button class="btn btn-sm" data-a="draft" type="button">Draft with AI</button>' +
-          '<button class="btn btn-sm" data-a="draft-offline" type="button">Template draft</button>' : "") +
+        (q.decoys.length < 6 ? '<button class="btn btn-sm" data-a="adddecoy" type="button">+ Write a trap</button>' +
+          '<button class="btn btn-sm" data-a="draft" type="button">Suggest with AI</button>' +
+          '<button class="btn btn-sm" data-a="draft-offline" type="button">Quick suggestion</button>' : "") +
         '<span class="muted" data-r="draftmsg" style="font-size:12px"></span></div>';
     } else {
       html += '<p class="hint">Copies of this question paste exactly as written and are not counted. Use this for a student who needs a reader or translator.</p>';
@@ -324,7 +323,7 @@
   }
 
   function reletter(q) {
-    // Keep choice letters A, B, C… in order after a choice is removed, and carry the answer and look-alikes along.
+    // Keep choice letters A, B, C… in order after a choice is removed, and carry the answer and AI traps along.
     var map = {};
     q.options.forEach(function (o, i) { map[o.key] = LETTERS[i]; o.key = LETTERS[i]; });
     q.answer = map[q.answer] || "";
@@ -350,7 +349,7 @@
       q.decoys.forEach(function (d) { if (d.trap === q.answer) d.trap = ""; });
     } else if (f === "trap") q.decoys[+e.target.getAttribute("data-d")].trap = e.target.value;
     else if (f === "exempt") q.protect = !e.target.checked;
-    else if (f === "opt") { /* redraw so look-alike menus show the new choice text */ }
+    else if (f === "opt") { /* redraw so AI trap menus show the new choice text */ }
     else return;
     redrawOne(q);
     touch();
@@ -402,7 +401,7 @@
     }
     var used = q.decoys.map(function (d) { return d.trap; });
     var want = options.filter(function (o) { return o.key !== q.answer && used.indexOf(o.key) < 0; });
-    if (!want.length) return say("Every wrong choice already has a look-alike.");
+    if (!want.length) return say("Every wrong choice already has an AI trap.");
     var count = Math.min(2, want.length, 6 - q.decoys.length);
     btn.disabled = true;
     say(offlineOnly ? "Creating template drafts…" : "Drafting with the local AI…");
@@ -414,7 +413,7 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         if (!res.ok) throw new Error(res.j.error === "local AI not reachable"
-          ? "The local AI is not running. Write the look-alike by hand, or click Template draft."
+          ? "The local AI is not running. Write the trap yourself, or click Quick suggestion."
           : (res.j.error || "Drafting failed."));
         var got = (res.j.decoys || []).filter(function (d) { return d.text && d.trap; });
         if (!got.length) throw new Error("The AI returned nothing usable. Try again or write one by hand.");
@@ -471,7 +470,7 @@
     var targets = state.questions.filter(function (q) {
       return q.protect && q.stem.trim() && q.answer && q.decoys.length === 0;
     });
-    if (!targets.length) { msg.textContent = "Every protected, answered question already has a look-alike."; return; }
+    if (!targets.length) { msg.textContent = "Every question already has an AI trap."; return; }
     btn.disabled = true;
     var useOffline = false, done = 0;
     for (var i = 0; i < targets.length; i++) {
@@ -559,9 +558,9 @@
       if (!q.stem.trim()) bad = "the question text is empty.";
       else if (q.options.some(function (o) { return !o.text.trim(); })) bad = "fill in or remove the empty choice.";
       else if (!q.answer) bad = "select the correct choice.";
-      else if (q.protect && q.decoys.some(function (d) { return !d.text.trim(); })) bad = "fill in or remove the empty look-alike.";
+      else if (q.protect && q.decoys.some(function (d) { return !d.text.trim(); })) bad = "fill in or remove the empty AI trap.";
       else if (q.protect && q.decoys.some(function (d) { return d.draft; })) bad = "read the AI draft, then use it or remove it.";
-      else if (q.protect && q.decoys.some(function (d) { return !d.trap || d.trap === q.answer; })) bad = "pick the wrong choice each look-alike leads to.";
+      else if (q.protect && q.decoys.some(function (d) { return !d.trap || d.trap === q.answer; })) bad = "pick the wrong choice each AI trap leads to.";
       if (bad) return { text: at + bad, k: q._k };
     }
     return null;
@@ -584,7 +583,7 @@
         var item = { id: id, stem: q.stem.trim(), answer: q.answer,
           options: q.options.map(function (o) { return { key: o.key, text: o.text.trim() }; }),
           decoys: q.decoys.map(function (d) { return { text: d.text.trim(), trap: d.trap }; }) };
-        if (!q.protect) item.protect = false;   // look-alikes are kept in the file in case the exemption is lifted
+        if (!q.protect) item.protect = false;   // AI traps are kept in the file in case the exemption is lifted
         return item;
       })
     };
@@ -611,7 +610,7 @@
         history.replaceState(null, "", "builder.html?quiz=" + encodeURIComponent(state.id));
         var bare = state.questions.filter(function (q) { return q.protect && !q.decoys.length; }).length;
         setMsg("Saved. " + res.j.questions + " question" + (res.j.questions > 1 ? "s" : "") +
-          (bare ? " (" + bare + " without a look-alike will paste as scrambled text)." : "."), "ok");
+          (bare ? " (" + bare + " without an AI trap will paste as scrambled text)." : "."), "ok");
         $("quizId").disabled = true;
         drawLinks(); loadList(state.id);
       })
@@ -698,7 +697,7 @@
           state = adopt(parsedImp, { isNew: true, readOnly: false, idTouched: false });
           if (!state.id) state.id = slug(state.title || "canvas-quiz");
           draw(); touch();
-          setMsg("Imported quiz loaded. Review look-alikes and click Save quiz.", "ok");
+          setMsg("Imported quiz loaded. Review AI traps and click Save quiz.", "ok");
           return;
         }
       } catch (e) {}

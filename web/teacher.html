@@ -3,162 +3,125 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CopyTrap — Teacher Dashboard</title>
+  <title>Results · CopyTrap</title>
   <link rel="stylesheet" href="teacher.css">
+  <style>
+    .class-bar { background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px; display:flex; flex-wrap:wrap; gap:18px 28px; align-items:center; margin-bottom:18px; }
+    .class-bar .lbl { font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; display:block; margin-bottom:6px; }
+    .join-code { font-family:ui-monospace,Menlo,monospace; font-size:26px; font-weight:800; letter-spacing:.14em; }
+    .seg { display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+    .seg button { font:inherit; font-size:13px; font-weight:600; border:0; background:#fff; padding:8px 14px; cursor:pointer; color:var(--text-muted); }
+    .seg button + button { border-left:1px solid var(--border); }
+    .seg button.active[data-sess="open"] { background:var(--low-bg); color:var(--low-fg); }
+    .seg button.active[data-sess="paused"] { background:var(--watch-bg); color:var(--watch-fg); }
+    .seg button.active[data-sess="closed"] { background:#e5e7eb; color:#111827; }
+    .kpi-card .kpi-label { text-transform:none; letter-spacing:0; font-size:13px; }
+    tbody tr[data-student] { cursor:pointer; }
+    .explain summary { cursor:pointer; font-weight:600; color:var(--primary); font-size:14px; }
+    .explain ul { margin:8px 0 0; padding-left:18px; color:var(--text-muted); font-size:14px; }
+    .live-note { font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:6px; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">CT</span>
+  <div id="appbar" data-active="quizzes"></div>
+  <main class="page">
+    <a class="back-link" href="/">← My Quizzes</a>
+    <div class="page-head">
       <div>
-        <h1 class="brand-title">CopyTrap Teacher Dashboard</h1>
-        <div class="brand-sub" id="quizSubtitle">Loading quiz summary…</div>
+        <h1 id="quizTitle">Results</h1>
+        <p><span class="live-note"><span id="liveDot" class="live-dot"></span><span id="lastUpdated">Loading…</span></span></p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <a class="btn btn-pill" id="editQuizLink" href="builder.html">Edit quiz</a>
+        <details class="more-menu">
+          <summary class="btn btn-pill">Download ▾</summary>
+          <div class="more-list">
+            <a id="csvLink" href="/api/results.csv?quiz=demo">Grades spreadsheet (.csv)</a>
+            <a id="canvasCsvLink" href="/api/results.csv?quiz=demo&amp;format=canvas">Grades for Canvas gradebook</a>
+            <a id="qtiExportLink" href="/api/export/qti?quiz=demo">This quiz as a Canvas file</a>
+            <hr>
+            <button id="resetBtn" class="danger" type="button">Clear all results…</button>
+          </div>
+        </details>
       </div>
     </div>
-    <div class="topbar-actions">
-      <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:6px;">
-        Quiz ID
-        <input id="quizIdInput" class="input-sm" style="width:110px;" value="demo" aria-label="Quiz ID" list="quizIdList">
-        <datalist id="quizIdList"></datalist>
-      </label>
-      <button id="toggleLiveBtn" class="btn" type="button">
-        <span id="liveDot" class="live-dot"></span>
-        <span id="liveLabel">Live (1.5s)</span>
-      </button>
-      <button id="refreshBtn" class="btn" type="button">Refresh</button>
-      <button id="resetBtn" class="btn btn-danger" type="button">Reset Tally</button>
-      <a class="btn" href="/">Quiz library</a>
-      <a class="btn" id="editQuizLink" href="builder.html">Edit Quiz</a>
-      <a class="btn" href="canvas.html">Canvas Hub</a>
-      <a class="btn btn-primary" href="demo.html">Open Split-Screen Demo</a>
-    </div>
-  </header>
 
-  <main class="container">
     <div id="errorBanner" class="error-banner" hidden></div>
 
-    <section class="session-bar" aria-label="Classroom session controls">
-      <div class="session-group">
-        <span class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase">Join Code</span>
-        <span class="code-pill" id="sessionCode">------</span>
-        <a class="btn btn-sm" id="projectorLink" href="projector.html?quiz=demo" target="_blank" rel="noopener">Project Join Screen ↗</a>
-        <button class="btn btn-sm" id="copyJoinBtn" type="button">Copy Student Link</button>
+    <section class="class-bar" aria-label="Class session">
+      <div>
+        <span class="lbl">Join code</span>
+        <span class="join-code" id="sessionCode">------</span>
       </div>
-      <div class="session-group">
-        <span class="muted" style="font-size:12px;font-weight:700">Room:</span>
-        <button class="btn btn-sm seg-btn" data-sess="open" type="button">Open</button>
-        <button class="btn btn-sm seg-btn" data-sess="paused" type="button">Pause</button>
-        <button class="btn btn-sm seg-btn" data-sess="closed" type="button">Lock</button>
-        <button class="btn btn-sm" id="timer15Btn" type="button">15m Timer</button>
-        <button class="btn btn-sm" id="timerAddBtn" type="button">+5m</button>
-        <button class="btn btn-sm" id="timerClearBtn" type="button" hidden>Clear Timer</button>
-        <span class="muted" id="timerStatus" style="font-size:12px;margin-left:4px"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-primary btn-pill" id="projectorLink" href="projector.html?quiz=demo" target="_blank" rel="noopener">Show on board ↗</a>
+        <button class="btn btn-pill" id="copyJoinBtn" type="button">Copy student link</button>
       </div>
-      <div class="session-group">
-        <a class="btn btn-sm" id="csvLink" href="/api/results.csv?quiz=demo">CSV</a>
-        <a class="btn btn-sm" id="canvasCsvLink" href="/api/results.csv?quiz=demo&amp;format=canvas">Canvas Gradebook CSV</a>
-        <a class="btn btn-sm" id="qtiExportLink" href="/api/export/qti?quiz=demo">QTI .zip</a>
+      <div>
+        <span class="lbl">Who can take it</span>
+        <div class="seg" role="group" aria-label="Quiz status">
+          <button data-sess="open" type="button">Open</button>
+          <button data-sess="paused" type="button">Paused</button>
+          <button data-sess="closed" type="button">Closed</button>
+        </div>
       </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Summary metrics">
-      <div class="card kpi-card">
-        <div class="kpi-label">Students Tracked</div>
-        <div class="kpi-value" id="kpiStudents">0</div>
-        <div class="kpi-sub" id="kpiRiskBreak">0 watch · 0 high risk</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Total Copy Events</div>
-        <div class="kpi-value" id="kpiCopies">0</div>
-        <div class="kpi-sub" id="kpiChars">0 context chars copied</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Trap Answer Hits</div>
-        <div class="kpi-value" id="kpiTraps">0</div>
-        <div class="kpi-sub">Wrong answers matching decoy</div>
-      </div>
-      <div class="card kpi-card">
-        <div class="kpi-label">Tab Blurs / Pastes</div>
-        <div class="kpi-value" id="kpiBlursPastes">0 / 0</div>
-        <div class="kpi-sub">Focus leaves &amp; paste signals</div>
+      <div>
+        <span class="lbl">Timer <span id="timerStatus" style="text-transform:none;color:var(--text)"></span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-pill" id="timer15Btn" type="button">Start 15 min</button>
+          <button class="btn btn-sm btn-pill" id="timerAddBtn" type="button">+5 min</button>
+          <button class="btn btn-sm btn-pill" id="timerClearBtn" type="button" hidden>No timer</button>
+        </div>
       </div>
     </section>
 
-    <section class="card" id="distCard" style="margin-bottom:16px" hidden>
-      <div class="card-body" style="padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-        <strong style="font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)">Class Risk Distribution</strong>
-        <div id="riskBar" style="flex:1;min-width:180px;height:12px;border-radius:999px;overflow:hidden;display:flex;background:#e2e8f0"></div>
-        <span id="riskLegend" class="muted" style="font-size:12px;font-weight:600"></span>
-      </div>
+    <section class="kpi-grid" aria-label="Class summary">
+      <div class="card kpi-card"><div class="kpi-label">Students</div><div class="kpi-value" id="kpiStudents">0</div><div class="kpi-sub" id="kpiFinished">0 finished</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Class average</div><div class="kpi-value" id="kpiAvg">—</div><div class="kpi-sub" id="kpiAvgSub">no answers yet</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Likely used AI</div><div class="kpi-value" id="kpiAi" style="color:var(--high-fg)">0</div><div class="kpi-sub">copied, then picked the trap answer</div></div>
+      <div class="card kpi-card"><div class="kpi-label">Worth a look</div><div class="kpi-value" id="kpiCheck" style="color:var(--watch-fg)">0</div><div class="kpi-sub">copied, pasted or left the quiz often</div></div>
     </section>
 
     <section class="dash-grid">
       <div class="card">
         <div class="card-header">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <h2 class="card-title">Classroom Results</h2>
-            <div class="tab-group" role="tablist">
-              <button class="tab-btn active" id="tabStudents" type="button" role="tab" aria-selected="true">Student Activity</button>
-              <button class="tab-btn" id="tabQuestions" type="button" role="tab" aria-selected="false">Question Item Analysis</button>
-            </div>
+          <div class="tab-group" role="tablist">
+            <button class="tab-btn active" id="tabStudents" type="button" role="tab" aria-selected="true">Students</button>
+            <button class="tab-btn" id="tabQuestions" type="button" role="tab" aria-selected="false">Questions</button>
           </div>
-          <span class="muted" style="font-size:12px;" id="lastUpdated">Waiting for data…</span>
+          <button class="btn btn-sm btn-pill" id="toggleLiveBtn" type="button"><span id="liveLabel">Pause updates</span></button>
         </div>
         <div id="studentsPane" class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Risk</th>
-                <th>Copies</th>
-                <th>Chars</th>
-                <th>Blurs</th>
-                <th>Pastes</th>
-                <th>Trap Hits</th>
-                <th>Score</th>
-                <th>Last Seen</th>
-              </tr>
-            </thead>
-            <tbody id="studentRows">
-              <tr>
-                <td colspan="9" class="empty-state">No student activity recorded yet.</td>
-              </tr>
-            </tbody>
+            <thead><tr><th>Student</th><th>Score</th><th>AI check</th><th>Copied</th><th>Pasted</th><th>Left quiz</th><th>Status</th></tr></thead>
+            <tbody id="studentRows"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
           </table>
         </div>
         <div id="questionsPane" class="table-wrap" hidden>
           <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Question</th>
-                <th>Correct</th>
-                <th>Copies</th>
-                <th>Trap Hits</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="questionRows">
-              <tr>
-                <td colspan="6" class="empty-state">No question data yet.</td>
-              </tr>
-            </tbody>
+            <thead><tr><th>#</th><th>Question</th><th>Got it right</th><th>Copied</th><th>Fell for trap</th></tr></thead>
+            <tbody id="questionRows"><tr><td colspan="5" class="empty-state">No answers yet.</td></tr></tbody>
           </table>
+        </div>
+        <div class="card-body explain">
+          <details>
+            <summary>What do these mean?</summary>
+            <ul>
+              <li><b>Likely used AI</b>: the student copied a question and then chose the answer that only the AI trap version leads to. This is strong evidence, but still talk with the student first.</li>
+              <li><b>Worth a look</b>: the student copied or pasted, or left the quiz tab 4 or more times. Often innocent.</li>
+              <li><b>Copied / Pasted</b>: how many times. <b>Left quiz</b>: how many times they switched to another tab or app.</li>
+            </ul>
+          </details>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title" id="timelineTitle">Event Timeline</h2>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="muted" style="font-size:12px;" id="timelineCount">Select a student</span>
-            <button id="openReportBtn" class="btn btn-sm" type="button" hidden>Conversation Sheet</button>
-          </div>
+          <h2 class="card-title" id="timelineTitle">What happened</h2>
+          <button id="openReportBtn" class="btn btn-sm btn-pill" type="button" hidden>Print talk sheet</button>
         </div>
         <div class="card-body">
-          <div id="timelineList" class="timeline">
-            <div class="empty-state">Click a student row to inspect copy, paste, blur, and trap events.</div>
-          </div>
+          <div id="timelineList" class="timeline"><div class="empty-state">Click a student to see what they did, step by step.</div></div>
         </div>
       </div>
     </section>
@@ -167,7 +130,7 @@
   <div id="reportModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="reportTitle">
     <div class="modal-card">
       <div class="card-header">
-        <h2 class="card-title" id="reportTitle">Academic Integrity Conversation Sheet</h2>
+        <h2 class="card-title" id="reportTitle">Student conversation sheet</h2>
         <div class="no-print" style="display:flex;gap:8px">
           <button id="printReportBtn" class="btn btn-primary btn-sm" type="button">Print / Save PDF</button>
           <button id="closeReportBtn" class="btn btn-sm" type="button">Close</button>
@@ -177,310 +140,155 @@
     </div>
   </div>
 
+  <script src="app.js"></script>
   <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
-      let quizId = params.get("quiz") || "demo";
-      let liveEnabled = true;
-      let pollTimer = null;
-      let selectedStudent = null;
-      let latestSummary = null;
+      const quizId = params.get("quiz") || "demo";
+      const q = encodeURIComponent(quizId);
+      let liveEnabled = true, pollTimer = null, selectedStudent = null, latestSummary = null, studentOrigin = "";
+      const $ = (id) => document.getElementById(id);
+      const studentRows = $("studentRows"), questionRows = $("questionRows"), timelineList = $("timelineList");
 
-      const quizIdInput = document.getElementById("quizIdInput");
-      const quizSubtitle = document.getElementById("quizSubtitle");
-      const errorBanner = document.getElementById("errorBanner");
-      const toggleLiveBtn = document.getElementById("toggleLiveBtn");
-      const liveDot = document.getElementById("liveDot");
-      const liveLabel = document.getElementById("liveLabel");
-      const refreshBtn = document.getElementById("refreshBtn");
-      const resetBtn = document.getElementById("resetBtn");
-
-      const kpiStudents = document.getElementById("kpiStudents");
-      const kpiRiskBreak = document.getElementById("kpiRiskBreak");
-      const kpiCopies = document.getElementById("kpiCopies");
-      const kpiChars = document.getElementById("kpiChars");
-      const kpiTraps = document.getElementById("kpiTraps");
-      const kpiBlursPastes = document.getElementById("kpiBlursPastes");
-      const lastUpdated = document.getElementById("lastUpdated");
-      const studentRows = document.getElementById("studentRows");
-      const timelineTitle = document.getElementById("timelineTitle");
-      const timelineCount = document.getElementById("timelineCount");
-      const timelineList = document.getElementById("timelineList");
-
-      quizIdInput.value = quizId;
-      const editQuizLink = document.getElementById("editQuizLink");
-      const projectorLink = document.getElementById("projectorLink");
-      const csvLink = document.getElementById("csvLink");
-      const canvasCsvLink = document.getElementById("canvasCsvLink");
-      const qtiExportLink = document.getElementById("qtiExportLink");
-      const sessionCode = document.getElementById("sessionCode");
-      const timerStatus = document.getElementById("timerStatus");
-      const copyJoinBtn = document.getElementById("copyJoinBtn");
-      const tabStudents = document.getElementById("tabStudents");
-      const tabQuestions = document.getElementById("tabQuestions");
-      const studentsPane = document.getElementById("studentsPane");
-      const questionsPane = document.getElementById("questionsPane");
-      const questionRows = document.getElementById("questionRows");
-      const openReportBtn = document.getElementById("openReportBtn");
-      const reportModal = document.getElementById("reportModal");
-      const reportBody = document.getElementById("reportBody");
-      const printReportBtn = document.getElementById("printReportBtn");
-      const closeReportBtn = document.getElementById("closeReportBtn");
-      let studentOrigin = "";
-
-      function syncEditLink() {
-        const q = encodeURIComponent(quizId);
-        editQuizLink.href = "builder.html?quiz=" + q;
-        projectorLink.href = "projector.html?quiz=" + q;
-        csvLink.href = "/api/results.csv?quiz=" + q;
-        canvasCsvLink.href = "/api/results.csv?quiz=" + q + "&format=canvas";
-        qtiExportLink.href = "/api/export/qti?quiz=" + q;
-      }
-      syncEditLink();
-      fetch("/api/classroom", { cache: "no-store" }).then((r) => r.json()).then((c) => {
-        studentOrigin = c.studentOrigin || "";
-      }).catch(() => {});
-      fetch("/api/quizzes", { cache: "no-store" }).then((r) => r.json()).then((j) => {
-        document.getElementById("quizIdList").innerHTML = (j.quizzes || [])
-          .map((q) => '<option value="' + esc(q.id) + '">' + esc(q.title) + "</option>").join("");
-      }).catch(() => {});
+      $("editQuizLink").href = "builder.html?quiz=" + q;
+      $("projectorLink").href = "projector.html?quiz=" + q;
+      $("csvLink").href = "/api/results.csv?quiz=" + q;
+      $("canvasCsvLink").href = "/api/results.csv?quiz=" + q + "&format=canvas";
+      $("qtiExportLink").href = "/api/export/qti?quiz=" + q;
+      fetch("/api/classroom", { cache: "no-store" }).then((r) => r.json()).then((c) => { studentOrigin = c.studentOrigin || ""; }).catch(() => {});
 
       function esc(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
+        return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
-
       function formatTime(ts) {
         if (!ts) return "—";
-        const d = new Date(ts < 1e12 ? ts * 1000 : ts); // server sends seconds
-        if (Number.isNaN(d.getTime())) return String(ts);
-        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const d = new Date(ts < 1e12 ? ts * 1000 : ts);
+        return Number.isNaN(d.getTime()) ? String(ts) : d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
       }
-
-      function riskBadge(risk) {
-        const r = String(risk || "low").toLowerCase();
-        if (r === "high") return '<span class="badge badge-high">High</span>';
-        if (r === "watch") return '<span class="badge badge-watch">Watch</span>';
-        return '<span class="badge badge-low">Low</span>';
+      function flag(s) {
+        if (Number(s.trapHits || 0) > 0) return '<span class="chip chip-ai">Likely used AI</span>';
+        if (s.risk === "high" || s.risk === "watch") return '<span class="chip chip-check">Worth a look</span>';
+        return '<span class="chip chip-ok">Looks fine</span>';
       }
-
-      function showError(msg) {
-        if (!msg) {
-          errorBanner.hidden = true;
-          errorBanner.textContent = "";
-          return;
+      function qNumber(qid) {
+        const qs = (latestSummary && latestSummary.questions) || [];
+        const i = qs.findIndex((x) => x.id === qid);
+        return i >= 0 ? "question " + (i + 1) : (qid || "");
+      }
+      function describe(ev) {
+        const n = ev.q ? qNumber(ev.q) : "";
+        switch (ev.type) {
+          case "open": return "Opened the quiz";
+          case "copy": return "Copied " + (n || "text") + (ev.chars ? " (" + ev.chars + " characters)" : "");
+          case "paste": return "Pasted text" + (n ? " into " + n : "");
+          case "blur": return "Left the quiz tab";
+          case "focus": return "Came back to the quiz";
+          case "answer": return "Answered " + n + (ev.detail ? ": chose " + ev.detail : "");
+          case "submit": return "Turned in the quiz";
+          default: return ev.type || "Activity";
         }
-        errorBanner.hidden = false;
-        errorBanner.textContent = msg;
       }
+      function showError(msg) { $("errorBanner").hidden = !msg; $("errorBanner").textContent = msg || ""; }
 
       function renderSummary(data) {
         latestSummary = data;
         const students = Array.isArray(data.students) ? data.students : [];
-        quizSubtitle.textContent = (data.title || "Quiz") + " (" + (data.quiz || quizId) + ")";
-        lastUpdated.textContent = "Updated " + new Date().toLocaleTimeString();
+        $("quizTitle").textContent = data.title || "Results";
+        document.title = (data.title || "Results") + " · Results · CopyTrap";
+        $("lastUpdated").textContent = (liveEnabled ? "Updates live · " : "Updates paused · ") + "last checked " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 
         const sess = data.session || {};
-        if (sess.code) sessionCode.textContent = sess.code;
-        document.querySelectorAll("[data-sess]").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-sess") === (sess.status || "open"));
-        });
+        if (sess.code) $("sessionCode").textContent = sess.code;
+        document.querySelectorAll("[data-sess]").forEach((b) => b.classList.toggle("active", b.dataset.sess === (sess.status || "open")));
         if (sess.remainingSeconds !== null && sess.remainingSeconds !== undefined) {
-          const mins = Math.floor(sess.remainingSeconds / 60);
-          const secs = String(sess.remainingSeconds % 60).padStart(2, "0");
-          timerStatus.textContent = "Timer " + mins + ":" + secs;
-          document.getElementById("timerClearBtn").hidden = false;
+          $("timerStatus").textContent = "· " + Math.floor(sess.remainingSeconds / 60) + ":" + String(sess.remainingSeconds % 60).padStart(2, "0") + " left";
+          $("timerClearBtn").hidden = false;
         } else {
-          timerStatus.textContent = sess.timerMinutes ? sess.timerMinutes + "m limit" : "";
-          document.getElementById("timerClearBtn").hidden = !sess.timerMinutes;
+          $("timerStatus").textContent = sess.timerMinutes ? "· " + sess.timerMinutes + " min" : "";
+          $("timerClearBtn").hidden = !sess.timerMinutes;
         }
 
         const qs = Array.isArray(data.questions) ? data.questions : [];
-        if (qs.length) {
-          questionRows.innerHTML = qs.map((q, idx) => {
-            const pctNum = q.totalAnswered ? Math.round((q.correctCount / q.totalAnswered) * 100) : null;
-            const pct = pctNum !== null ? pctNum + "%" : "—";
-            const stemShort = q.stem.length > 68 ? q.stem.slice(0, 65) + "…" : q.stem;
-            const bar = pctNum !== null
-              ? '<div style="width:72px;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + pctNum + '%;background:#2563eb"></div></div>'
-              : '';
-            const decoyMeta = Object.entries(q.decoyHits || {})
-              .filter(([, count]) => count > 0)
-              .map(([trapKey, count]) => trapKey + ": " + count)
-              .join(", ");
-            const statusTag = !q.protect
-              ? '<span class="badge badge-neutral">Exempt</span>'
-              : (q.trapHits > 0 ? '<span class="badge badge-trap">' + q.trapHits + ' trap' + (decoyMeta ? " (" + esc(decoyMeta) + ")" : "") + '</span>' : '<span class="badge badge-low">Clean</span>');
-            return (
-              "<tr>" +
-                "<td class='num'>" + (idx + 1) + "</td>" +
-                "<td>" + esc(stemShort) + "</td>" +
-                "<td class='num'>" + esc(pct) + " <span class='muted'>(" + q.correctCount + "/" + q.totalAnswered + ")</span>" + bar + "</td>" +
-                "<td class='num'>" + esc(q.copyCount) + "</td>" +
-                "<td class='num'>" + (q.trapHits ? '<span class="badge badge-trap">' + esc(q.trapHits) + '</span>' : '<span class="muted">0</span>') + "</td>" +
-                "<td>" + statusTag + "</td>" +
-              "</tr>"
-            );
-          }).join("");
-        }
+        questionRows.innerHTML = qs.length ? qs.map((x, i) => {
+          const pct = x.totalAnswered ? Math.round((x.correctCount / x.totalAnswered) * 100) : null;
+          const bar = pct !== null ? '<div style="width:90px;height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:4px"><div style="height:100%;width:' + pct + '%;background:' + (pct < 50 ? '#dc2626' : '#16a34a') + '"></div></div>' : "";
+          return "<tr><td class='num'>" + (i + 1) + "</td><td>" + esc(x.stem.length > 90 ? x.stem.slice(0, 87) + "…" : x.stem) + (x.protect ? "" : " <span class='muted'>(no trap)</span>") + "</td>" +
+            "<td class='num'>" + (pct === null ? "—" : pct + "% <span class='muted'>(" + x.correctCount + " of " + x.totalAnswered + ")</span>") + bar + "</td>" +
+            "<td class='num'>" + esc(x.copyCount) + "</td>" +
+            "<td class='num'>" + (x.trapHits ? '<span class="chip chip-ai">' + esc(x.trapHits) + "</span>" : "0") + "</td></tr>";
+        }).join("") : '<tr><td colspan="5" class="empty-state">No questions.</td></tr>';
 
-        let totalCopies = 0;
-        let totalChars = 0;
-        let totalTraps = 0;
-        let totalBlurs = 0;
-        let totalPastes = 0;
-        let watchCount = 0;
-        let highCount = 0;
-
+        let finished = 0, ai = 0, check = 0, scoreSum = 0, answeredStudents = 0;
         for (const s of students) {
-          totalCopies += Number(s.copies || 0);
-          totalChars += Number(s.chars || 0);
-          totalTraps += Number(s.trapHits || 0);
-          totalBlurs += Number(s.blurs || 0);
-          totalPastes += Number(s.pastes || 0);
-          if (s.risk === "watch") watchCount += 1;
-          if (s.risk === "high") highCount += 1;
+          if (s.submitted) finished++;
+          if (Number(s.trapHits || 0) > 0) ai++;
+          else if (s.risk === "high" || s.risk === "watch") check++;
+          if (s.answered) { answeredStudents++; scoreSum += Number(s.score || 0) / Math.max(1, Number(s.total || 1)); }
         }
+        $("kpiStudents").textContent = students.length;
+        $("kpiFinished").textContent = finished + " finished";
+        $("kpiAvg").textContent = answeredStudents ? Math.round((scoreSum / answeredStudents) * 100) + "%" : "—";
+        $("kpiAvgSub").textContent = answeredStudents ? "of " + answeredStudents + (answeredStudents === 1 ? " student" : " students") + " with answers" : "no answers yet";
+        $("kpiAi").textContent = ai;
+        $("kpiCheck").textContent = check;
 
-        kpiStudents.textContent = String(students.length);
-        kpiRiskBreak.textContent = watchCount + " watch · " + highCount + " high risk";
-        kpiCopies.textContent = String(totalCopies);
-        kpiChars.textContent = totalChars.toLocaleString() + " context chars copied";
-        kpiTraps.textContent = String(totalTraps);
-        kpiBlursPastes.textContent = totalBlurs + " / " + totalPastes;
-
-        const distCard = document.getElementById("distCard");
-        const riskBar = document.getElementById("riskBar");
-        const riskLegend = document.getElementById("riskLegend");
-        if (students.length > 0) {
-          const lowCount = students.length - watchCount - highCount;
-          const pctLow = (lowCount / students.length) * 100;
-          const pctWatch = (watchCount / students.length) * 100;
-          const pctHigh = (highCount / students.length) * 100;
-          const avgScore = students.reduce((a, s) => a + Number(s.score || 0), 0) / students.length;
-          const maxScore = Number(students[0].total || 0);
-          distCard.hidden = false;
-          riskBar.innerHTML =
-            '<div style="width:' + pctLow + '%;background:#22c55e" title="Low: ' + lowCount + '"></div>' +
-            '<div style="width:' + pctWatch + '%;background:#f59e0b" title="Watch: ' + watchCount + '"></div>' +
-            '<div style="width:' + pctHigh + '%;background:#ef4444" title="High: ' + highCount + '"></div>';
-          riskLegend.textContent = lowCount + " low · " + watchCount + " watch · " + highCount + " high · Avg score " + avgScore.toFixed(1) + "/" + maxScore;
-        } else {
-          distCard.hidden = true;
-        }
-
-        if (students.length === 0) {
+        if (!students.length) {
           selectedStudent = null;
-          studentRows.innerHTML = '<tr><td colspan="9" class="empty-state">No student activity recorded yet. Copy a question in the demo or quiz page to see telemetry.</td></tr>';
+          studentRows.innerHTML = '<tr><td colspan="7" class="empty-state">No students yet. Press <b>Show on board</b> and have students join with the code.</td></tr>';
           renderTimeline(null);
           return;
         }
-
-        if (!selectedStudent || !students.some((s) => s.student === selectedStudent)) {
-          selectedStudent = students[0].student;
-        }
-
-        studentRows.innerHTML = students.map((s) => {
-          const isSel = s.student === selectedStudent;
-          const trapCell = Number(s.trapHits || 0) > 0
-            ? '<span class="badge badge-trap">' + esc(s.trapHits) + ' hit</span>'
-            : '<span class="muted">0</span>';
-          return (
-            '<tr data-student="' + esc(s.student) + '" class="' + (isSel ? "selected" : "") + '">' +
-              '<td><strong>' + esc(s.student) + '</strong></td>' +
-              '<td>' + riskBadge(s.risk) + '</td>' +
-              '<td class="num">' + esc(s.copies ?? 0) + '</td>' +
-              '<td class="num">' + Number(s.chars || 0).toLocaleString() + '</td>' +
-              '<td class="num">' + esc(s.blurs ?? 0) + '</td>' +
-              '<td class="num">' + esc(s.pastes ?? 0) + '</td>' +
-              '<td>' + trapCell + '</td>' +
-              '<td class="num">' + esc(s.score ?? 0) + ' / ' + esc(s.total ?? 0) + '</td>' +
-              '<td class="muted">' + esc(formatTime(s.lastSeen)) + '</td>' +
-            '</tr>'
-          );
-        }).join("");
-
-        const active = students.find((s) => s.student === selectedStudent) || null;
-        renderTimeline(active);
+        if (!selectedStudent || !students.some((s) => s.student === selectedStudent)) selectedStudent = students[0].student;
+        studentRows.innerHTML = students.map((s) =>
+          '<tr data-student="' + esc(s.student) + '" class="' + (s.student === selectedStudent ? "selected" : "") + '">' +
+            "<td><strong>" + esc(s.student) + "</strong></td>" +
+            '<td class="num">' + esc(s.score ?? 0) + " / " + esc(s.total ?? 0) + "</td>" +
+            "<td>" + flag(s) + "</td>" +
+            '<td class="num">' + esc(s.copies ?? 0) + "</td>" +
+            '<td class="num">' + esc(s.pastes ?? 0) + "</td>" +
+            '<td class="num">' + esc(s.blurs ?? 0) + "</td>" +
+            '<td class="muted">' + (s.submitted ? "Turned in" : "Working · " + esc(s.answered || 0) + "/" + esc(s.total || 0)) + "</td>" +
+          "</tr>").join("");
+        renderTimeline(students.find((s) => s.student === selectedStudent) || null);
       }
 
-      function renderTimeline(studentObj) {
-        if (!studentObj) {
-          timelineTitle.textContent = "Event Timeline";
-          timelineCount.textContent = "No student selected";
-          openReportBtn.hidden = true;
-          timelineList.innerHTML = '<div class="empty-state">Click a student row to inspect copy, paste, blur, and trap events.</div>';
+      function renderTimeline(st) {
+        if (!st) {
+          $("timelineTitle").textContent = "What happened";
+          $("openReportBtn").hidden = true;
+          timelineList.innerHTML = '<div class="empty-state">Click a student to see what they did, step by step.</div>';
           return;
         }
-
-        openReportBtn.hidden = false;
-        const events = Array.isArray(studentObj.events) ? studentObj.events.slice().reverse() : [];
-        timelineTitle.textContent = studentObj.student + " — Events";
-        timelineCount.textContent = events.length + " event" + (events.length === 1 ? "" : "s");
-
-        if (events.length === 0) {
-          timelineList.innerHTML = '<div class="empty-state">No events logged for this student yet.</div>';
-          return;
-        }
-
-        timelineList.innerHTML = events.map((ev) => {
-          const isTrap = Boolean(ev.trap);
-          const typeLabel = String(ev.type || "event").toUpperCase();
-          const qLabel = ev.q ? " · " + ev.q : "";
-          const charsLabel = ev.chars ? " · " + ev.chars + " chars" : "";
-          const detailText = ev.detail ? String(ev.detail) : "";
-          return (
-            '<div class="event-row' + (isTrap ? " is-trap" : "") + '">' +
-              '<div class="event-main">' +
-                '<div>' +
-                  '<strong>' + esc(typeLabel) + '</strong>' +
-                  '<span class="muted">' + esc(qLabel + charsLabel) + '</span> ' +
-                  (isTrap ? '<span class="badge badge-trap">Trap Hit</span>' : '') +
-                '</div>' +
-                (detailText ? '<div class="muted">' + esc(detailText) + '</div>' : '') +
-              '</div>' +
-              '<div class="event-meta">' + esc(formatTime(ev.ts)) + '</div>' +
-            '</div>'
-          );
-        }).join("");
+        $("openReportBtn").hidden = false;
+        $("timelineTitle").textContent = st.student;
+        const events = Array.isArray(st.events) ? st.events.slice().reverse() : [];
+        timelineList.innerHTML = events.length ? events.map((ev) =>
+          '<div class="event-row' + (ev.trap ? " is-trap" : "") + '"><div class="event-main"><div>' + esc(describe(ev)) +
+            (ev.trap ? ' <span class="chip chip-ai">AI trap answer</span>' : "") + "</div></div>" +
+            '<div class="event-meta">' + esc(formatTime(ev.ts)) + "</div></div>").join("")
+          : '<div class="empty-state">Nothing recorded for this student yet.</div>';
       }
 
       async function fetchSummary() {
         try {
-          const res = await fetch("/api/summary?quiz=" + encodeURIComponent(quizId), { cache: "no-store" });
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          const data = await res.json();
+          const res = await fetch("/api/summary?quiz=" + q, { cache: "no-store" });
+          if (res.status === 404) throw new Error("This quiz was not found. Go back to My Quizzes and pick it again.");
+          if (!res.ok) throw new Error("Could not load results (error " + res.status + "). Check that CopyTrap is running.");
           showError("");
-          renderSummary(data);
+          renderSummary(await res.json());
         } catch (err) {
-          showError("Could not load /api/summary?quiz=" + quizId + " (" + err.message + "). Make sure server.py is running.");
+          showError(err.message.startsWith("Could") || err.message.startsWith("This") ? err.message : "Could not reach CopyTrap. Check that it is running, then refresh.");
         }
       }
-
-      async function resetTally() {
-        resetBtn.disabled = true;
-        try {
-          const res = await fetch("/api/reset?quiz=" + encodeURIComponent(quizId), { method: "POST" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          await fetchSummary();
-        } catch (err) {
-          showError("Reset failed: " + err.message);
-        } finally {
-          resetBtn.disabled = false;
-        }
-      }
-
       function schedulePoll() {
         if (pollTimer) clearInterval(pollTimer);
-        if (liveEnabled) {
-          pollTimer = setInterval(fetchSummary, 1500);
-        }
+        if (liveEnabled) pollTimer = setInterval(fetchSummary, 1500);
+      }
+      async function patchSession(patch) {
+        try {
+          await fetch("/api/session/" + q, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+          await fetchSummary();
+        } catch (err) { showError("Could not update the quiz: " + err.message); }
       }
 
       studentRows.addEventListener("click", (e) => {
@@ -489,121 +297,68 @@
         selectedStudent = row.getAttribute("data-student");
         if (latestSummary) renderSummary(latestSummary);
       });
-
-      toggleLiveBtn.addEventListener("click", () => {
+      $("toggleLiveBtn").addEventListener("click", () => {
         liveEnabled = !liveEnabled;
-        liveDot.classList.toggle("paused", !liveEnabled);
-        liveLabel.textContent = liveEnabled ? "Live (1.5s)" : "Paused";
+        $("liveDot").classList.toggle("paused", !liveEnabled);
+        $("liveLabel").textContent = liveEnabled ? "Pause updates" : "Resume updates";
         schedulePoll();
-      });
-
-      refreshBtn.addEventListener("click", fetchSummary);
-      resetBtn.addEventListener("click", resetTally);
-
-      quizIdInput.addEventListener("change", () => {
-        const next = quizIdInput.value.trim() || "demo";
-        quizId = next;
-        syncEditLink();
-        history.replaceState(null, "", "teacher.html?quiz=" + encodeURIComponent(quizId));
-        selectedStudent = null;
         fetchSummary();
       });
-
-      document.querySelectorAll("[data-sess]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const status = btn.getAttribute("data-sess");
-          try {
-            await fetch("/api/session/" + encodeURIComponent(quizId), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ status })
-            });
-            await fetchSummary();
-          } catch (err) {
-            showError("Could not update session: " + err.message);
-          }
-        });
-      });
-
-      async function patchSession(patch) {
+      $("resetBtn").addEventListener("click", async () => {
+        if (!confirm("Clear every student's results for this quiz? This cannot be undone.")) return;
         try {
-          await fetch("/api/session/" + encodeURIComponent(quizId), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(patch)
-          });
+          const res = await fetch("/api/reset?quiz=" + q, { method: "POST" });
+          if (!res.ok) throw new Error("error " + res.status);
+          selectedStudent = null;
           await fetchSummary();
-        } catch (err) {
-          showError("Could not update timer: " + err.message);
-        }
-      }
-      document.getElementById("timer15Btn").addEventListener("click", () => patchSession({ timerMinutes: 15, startTimer: true }));
-      document.getElementById("timerAddBtn").addEventListener("click", () => patchSession({ addMinutes: 5 }));
-      document.getElementById("timerClearBtn").addEventListener("click", () => patchSession({ clearTimer: true }));
-
-      copyJoinBtn.addEventListener("click", async () => {
-        const link = (studentOrigin || location.origin) + "/quiz.html?quiz=" + encodeURIComponent(quizId);
+        } catch (err) { showError("Could not clear results: " + err.message); }
+      });
+      document.querySelectorAll("[data-sess]").forEach((btn) => btn.addEventListener("click", () => patchSession({ status: btn.dataset.sess })));
+      $("timer15Btn").addEventListener("click", () => patchSession({ timerMinutes: 15, startTimer: true }));
+      $("timerAddBtn").addEventListener("click", () => patchSession({ addMinutes: 5 }));
+      $("timerClearBtn").addEventListener("click", () => patchSession({ clearTimer: true }));
+      $("copyJoinBtn").addEventListener("click", async () => {
+        const link = (studentOrigin || location.origin) + "/quiz.html?quiz=" + q;
         try {
           await navigator.clipboard.writeText(link);
-          copyJoinBtn.textContent = "Copied!";
-          setTimeout(() => { copyJoinBtn.textContent = "Copy Student Link"; }, 1500);
-        } catch {
-          window.prompt("Student quiz link", link);
-        }
+          $("copyJoinBtn").textContent = "Copied!";
+          setTimeout(() => { $("copyJoinBtn").textContent = "Copy student link"; }, 1500);
+        } catch { window.prompt("Student quiz link", link); }
       });
+      function tab(showStudents) {
+        $("tabStudents").classList.toggle("active", showStudents);
+        $("tabQuestions").classList.toggle("active", !showStudents);
+        $("tabStudents").setAttribute("aria-selected", showStudents);
+        $("tabQuestions").setAttribute("aria-selected", !showStudents);
+        $("studentsPane").hidden = !showStudents;
+        $("questionsPane").hidden = showStudents;
+      }
+      $("tabStudents").addEventListener("click", () => tab(true));
+      $("tabQuestions").addEventListener("click", () => tab(false));
 
-      tabStudents.addEventListener("click", () => {
-        tabStudents.classList.add("active");
-        tabQuestions.classList.remove("active");
-        studentsPane.hidden = false;
-        questionsPane.hidden = true;
-      });
-      tabQuestions.addEventListener("click", () => {
-        tabQuestions.classList.add("active");
-        tabStudents.classList.remove("active");
-        questionsPane.hidden = false;
-        studentsPane.hidden = true;
-      });
-
-      function openConversationReport() {
+      $("openReportBtn").addEventListener("click", () => {
         if (!latestSummary || !selectedStudent) return;
         const st = (latestSummary.students || []).find((s) => s.student === selectedStudent);
         if (!st) return;
-        const qs = latestSummary.questions || [];
         const detail = st.answersDetail || {};
-        const rowsHtml = qs.map((q, idx) => {
-          const d = detail[q.id] || {};
-          return (
-            "<tr>" +
-              "<td>Q" + (idx + 1) + "</td>" +
-              "<td>" + esc(q.stem.length > 72 ? q.stem.slice(0, 69) + "…" : q.stem) + "</td>" +
-              "<td>" + esc(d.choice || "—") + "</td>" +
-              "<td>" + esc(q.answer) + "</td>" +
-              "<td>" + (d.copied ? "Yes" : "No") + "</td>" +
-              "<td>" + (d.trap ? '<span class="badge badge-trap">Trap Hit</span>' : (d.correct ? '<span class="badge badge-low">Correct</span>' : "—")) + "</td>" +
-            "</tr>"
-          );
+        const rows = (latestSummary.questions || []).map((x, i) => {
+          const d = detail[x.id] || {};
+          return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.stem.length > 80 ? x.stem.slice(0, 77) + "…" : x.stem) + "</td><td>" + esc(d.choice || "—") +
+            "</td><td>" + esc(x.answer) + "</td><td>" + (d.copied ? "Yes" : "No") + "</td><td>" +
+            (d.trap ? '<span class="chip chip-ai">AI trap answer</span>' : d.correct ? '<span class="chip chip-ok">Correct</span>' : "—") + "</td></tr>";
         }).join("");
-        reportBody.innerHTML =
+        $("reportBody").innerHTML =
           "<div style='display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px'>" +
-            "<div><div style='font-size:18px;font-weight:800'>" + esc(st.student) + "</div>" +
-            "<div class='muted' style='font-size:13px'>" + esc(latestSummary.title) + " (" + esc(latestSummary.quiz) + ") · " + new Date().toLocaleDateString() + "</div></div>" +
-            "<div style='text-align:right'><div>" + riskBadge(st.risk) + "</div>" +
-            "<div style='font-size:13px;margin-top:4px'>Score: <strong>" + st.score + " / " + st.total + "</strong> · Copies: <strong>" + st.copies + "</strong> · Trap Hits: <strong>" + st.trapHits + "</strong></div></div>" +
+            "<div><div style='font-size:18px;font-weight:800'>" + esc(st.student) + "</div><div class='muted' style='font-size:13px'>" + esc(latestSummary.title) + " · " + new Date().toLocaleDateString() + "</div></div>" +
+            "<div style='text-align:right'>" + flag(st) + "<div style='font-size:13px;margin-top:6px'>Score <b>" + st.score + " / " + st.total + "</b> · Copied <b>" + st.copies + "</b> · AI trap answers <b>" + st.trapHits + "</b></div></div>" +
           "</div>" +
-          "<div class='guide-box' style='margin-bottom:14px'>" +
-            "<strong>Constructive Conference Guide:</strong> A copy count or trap hit is a starting point for a conversation, not automatic proof. " +
-            "Ask the student to explain their reasoning on the highlighted question(s) orally before deciding next steps." +
-          "</div>" +
-          "<div class='table-wrap'><table><thead><tr><th>#</th><th>Question</th><th>Picked</th><th>Key</th><th>Copied</th><th>Result</th></tr></thead><tbody>" +
-          rowsHtml + "</tbody></table></div>";
-        reportModal.hidden = false;
-      }
-
-      openReportBtn.addEventListener("click", openConversationReport);
-      closeReportBtn.addEventListener("click", () => { reportModal.hidden = true; });
-      reportModal.addEventListener("click", (e) => { if (e.target === reportModal) reportModal.hidden = true; });
-      printReportBtn.addEventListener("click", () => window.print());
+          "<div class='guide-box' style='margin-bottom:14px'><strong>Before deciding anything:</strong> treat this as a reason to talk, not as proof. Ask the student to explain how they solved the highlighted questions.</div>" +
+          "<div class='table-wrap'><table><thead><tr><th>#</th><th>Question</th><th>They chose</th><th>Correct answer</th><th>Copied</th><th>Result</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+        $("reportModal").hidden = false;
+      });
+      $("closeReportBtn").addEventListener("click", () => { $("reportModal").hidden = true; });
+      $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) $("reportModal").hidden = true; });
+      $("printReportBtn").addEventListener("click", () => window.print());
 
       fetchSummary();
       schedulePoll();

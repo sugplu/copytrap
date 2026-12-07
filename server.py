@@ -238,15 +238,15 @@ def clean_quiz(body):
             return None, where + "mark which choice is correct."
         decoys, raw = [], q.get("decoys") or []
         if not isinstance(raw, list) or len(raw) > 6:
-            return None, where + "at most 6 look-alikes."
+            return None, where + "at most 6 AI traps."
         for d in raw:
             t = text(d.get("text"), 2000) if isinstance(d, dict) else ""
             if not t:
-                return None, where + "a look-alike is empty."
+                return None, where + "an AI trap is empty."
             if d.get("trap") not in keys or d.get("trap") == q["answer"]:
-                return None, where + "each look-alike must lead to one of the WRONG choices."
+                return None, where + "each AI trap must lead to one of the WRONG choices."
             if norm(t) == norm(stem):
-                return None, where + "a look-alike is the same as the real question."
+                return None, where + "an AI trap is the same as the real question."
             decoys.append({"text": t, "trap": d["trap"]})
         item = {"id": k, "stem": stem, "options": options, "answer": q["answer"], "decoys": decoys}
         if q.get("protect") is False:

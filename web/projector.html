@@ -27,17 +27,17 @@
 <header class="proj-top">
   <div style="display:flex;align-items:center;gap:10px">
     <span class="brand-mark">CT</span>
-    <strong>CopyTrap Classroom Display</strong>
+    <strong>CopyTrap</strong>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <button class="btn btn-dark btn-sm" data-sess="open" type="button">Open</button>
     <button class="btn btn-dark btn-sm" data-sess="paused" type="button">Pause</button>
-    <button class="btn btn-dark btn-sm" data-sess="closed" type="button">Lock</button>
-    <button class="btn btn-dark btn-sm" id="timer15Btn" type="button">15m Timer</button>
-    <button class="btn btn-dark btn-sm" id="timerAddBtn" type="button">+5m</button>
-    <button class="btn btn-dark btn-sm" id="rotateBtn" type="button">New Code</button>
-    <a class="btn btn-dark btn-sm" id="dashLink" href="teacher.html">Teacher Dashboard</a>
-    <a class="btn btn-dark btn-sm" href="/">Library</a>
+    <button class="btn btn-dark btn-sm" data-sess="closed" type="button">Close</button>
+    <button class="btn btn-dark btn-sm" id="timer15Btn" type="button">15-min timer</button>
+    <button class="btn btn-dark btn-sm" id="timerAddBtn" type="button">+5 min</button>
+    <button class="btn btn-dark btn-sm" id="rotateBtn" type="button">New code</button>
+    <a class="btn btn-dark btn-sm" id="dashLink" href="teacher.html">See results</a>
+    <a class="btn btn-dark btn-sm" href="/">My Quizzes</a>
   </div>
 </header>
 
@@ -54,7 +54,7 @@
     </div>
     <div class="live-pills">
       <span class="stat-pill" id="joinedCount">0 students joined</span>
-      <span class="stat-pill" id="submittedCount">0 submitted</span>
+      <span class="stat-pill" id="submittedCount">0 turned in</span>
       <span class="stat-pill" id="roomStatus">Status: Open</span>
       <span class="stat-pill" id="timerPill" hidden>Timer: --:--</span>
     </div>
@@ -90,10 +90,10 @@
     document.getElementById("quizTitle").textContent = sum.title || quizId;
     document.getElementById("joinUrl").textContent = base + "/join";
     document.getElementById("joinCode").textContent = code;
-    document.getElementById("joinedCount").textContent = (sum.students || []).length + " student(s) active";
+    document.getElementById("joinedCount").textContent = (sum.students || []).length + " joined";
     var subCount = (sum.students || []).filter(function (s) { return s.submitted; }).length;
-    document.getElementById("submittedCount").textContent = subCount + " submitted";
-    document.getElementById("roomStatus").textContent = "Room: " + (sess.status || "open").toUpperCase();
+    document.getElementById("submittedCount").textContent = subCount + " turned in";
+    document.getElementById("roomStatus").textContent = ({ open: "Open: students can join", paused: "Paused", closed: "Closed" })[sess.status || "open"];
     var tp = document.getElementById("timerPill");
     if (sess.remainingSeconds !== null && sess.remainingSeconds !== undefined) {
       tp.hidden = false;
@@ -105,8 +105,8 @@
       b.classList.toggle("active", b.getAttribute("data-sess") === (sess.status || "open"));
     });
     document.getElementById("lanHint").textContent = studentOrigin
-      ? "Classroom LAN sharing is active on " + studentOrigin
-      : "Local preview mode. Run Start Classroom.command so student laptops on your Wi-Fi can reach this address.";
+      ? ""
+      : "Preview mode: students can't reach this computer yet. Open the CopyTrap Classroom app to let them join.";
 
     if (directUrl !== lastQrText) {
       lastQrText = directUrl;
