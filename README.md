@@ -33,7 +33,7 @@ Read this before you rely on it:
 - A student who retypes the question, or reads the paste carefully, gets past it.
 - **A copy or a trap hit is a reason to talk to the student, not proof.** Do not grade or punish from this alone.
 - It is for multiple-choice questions. Essays are a different problem.
-- The Canvas parts (LTI 1.3, the Chrome extension) pass their own checks but have **not been run in a real Canvas course yet**. Reports welcome.
+- Canvas: on 2026-12-11 the extension's page matching was checked against a live Classic Quiz in a real Canvas course (it found every question and answer choice). The extension itself has **not yet been run inside a real course**, and LTI 1.3 has only passed its own checks. Reports welcome.
 
 ## For Classroom Teachers
 
