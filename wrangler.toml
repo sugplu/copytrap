@@ -1,0 +1,7 @@
+# The live demo at copytrap.dominares.org (static files only, built by tools/build_site.py).
+name = "copytrap-demo"
+compatibility_date = "2026-11-01"
+routes = [{ pattern = "copytrap.dominares.org", custom_domain = true }]
+
+[assets]
+directory = "./docs"

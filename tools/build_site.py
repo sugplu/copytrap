@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build docs/: the demo as a plain static site (no server), for GitHub Pages.
+"""Build docs/: the demo as a plain static site (no server). Any static host works.
 
-    python3 tools/build_site.py [custom.domain]
+    python3 tools/build_site.py
+    npx wrangler deploy          # ours: Cloudflare, see wrangler.toml
 """
 import json
 import os
@@ -49,7 +50,4 @@ def page(src, dst, is_demo):
 
 page("demo.html", "index.html", True)
 page("quiz.html", "quiz.html", False)
-open(os.path.join(OUT, ".nojekyll"), "w").close()
-if len(sys.argv) > 1:
-    open(os.path.join(OUT, "CNAME"), "w").write(sys.argv[1] + "\n")
 print("built", OUT, sorted(os.listdir(OUT)))
