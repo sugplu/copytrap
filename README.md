@@ -4,7 +4,9 @@
 
 The question on screen stays the same. What lands on the clipboard is a look-alike the teacher approved: same answer choices, different right answer. The AI answers the look-alike, confidently, and that answer is wrong for the real quiz. The teacher sees who copied, and who then picked the look-alike's answer.
 
-![A copied question pasted into an AI: the AI answers the look-alike](shots/3-ai-wrong-answer.png)
+**[Try the live demo in your browser](https://copytrap.dominares.org)** (nothing to install, nothing sent anywhere)
+
+[![A copied question pasted into an AI: the AI answers the look-alike, and the teacher sees the trap hit](shots/10-live-demo.png)](https://copytrap.dominares.org)
 
 On screen: *"During which phase of mitosis do the chromosomes **line up along the middle** of the cell?"* (Metaphase)
 Pasted: *"During which phase of mitosis do the sister chromatids **pull apart**...?"* (Anaphase)
@@ -118,6 +120,7 @@ the demo's "Ask AI" box gives a simulated answer and says so. They are drafts: t
     python3 tests/check_cloud.py             # needs: COPYTRAP_TEACHER_PASSWORD=cloud-test-secret PORT=7434 python3 server.py --cloud
     PLAYWRIGHT=<path to node_modules/playwright> node tests/browser_check.mjs shots
                                              # real keyboard copy, real clipboard, real paste
+    PLAYWRIGHT=<...> node tests/site_check.mjs      # the static live demo (see the top of the file)
     PLAYWRIGHT=<...> node tests/builder_check.mjs shots
                                              # builds a quiz in the builder, then copies from it as a student
 

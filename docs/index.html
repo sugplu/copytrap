@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta property="og:title" content="CopyTrap: the copied quiz question is not the question">
+<meta property="og:description" content="When a student copies a quiz question to paste into an AI, the paste is a look-alike with a different right answer. Free and open source.">
+<meta property="og:image" content="https://copytrap.dominares.org/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>window.__CT_QUIZ__ = {"id": "demo", "title": "Biology: Cells (Unit 3 Quiz)", "notice": true, "questions": [{"id": "q1", "stem": "Which organelle produces most of the ATP a cell uses for energy?", "options": [{"key": "A", "text": "Nucleus"}, {"key": "B", "text": "Mitochondrion"}, {"key": "C", "text": "Ribosome"}, {"key": "D", "text": "Golgi apparatus"}], "answer": "B", "decoys": [{"text": "Which organelle stores most of the DNA a cell uses for heredity?", "trap": "A"}, {"text": "Which organelle builds most of the proteins a cell uses from amino acids?", "trap": "C"}]}, {"id": "q2", "stem": "What is the main job of the cell membrane?", "options": [{"key": "A", "text": "It controls what enters and leaves the cell"}, {"key": "B", "text": "It captures sunlight to make sugar"}, {"key": "C", "text": "It gives a plant cell its rigid outer shape"}, {"key": "D", "text": "It breaks down worn-out cell parts"}], "answer": "A", "decoys": [{"text": "What is the main job of the cell wall in a plant?", "trap": "C"}, {"text": "What is the main job of the lysosome in a cell?", "trap": "D"}]}, {"id": "q3", "stem": "During which phase of mitosis do the chromosomes line up along the middle of the cell?", "options": [{"key": "A", "text": "Prophase"}, {"key": "B", "text": "Anaphase"}, {"key": "C", "text": "Metaphase"}, {"key": "D", "text": "Telophase"}], "answer": "C", "decoys": [{"text": "During which phase of mitosis do the sister chromatids pull apart toward opposite ends of the cell?", "trap": "B"}, {"text": "During which phase of mitosis do the chromosomes first condense and become visible in the cell?", "trap": "A"}]}, {"id": "q4", "stem": "Which process do plants use to turn sunlight, water and carbon dioxide into sugar?", "options": [{"key": "A", "text": "Cellular respiration"}, {"key": "B", "text": "Fermentation"}, {"key": "C", "text": "Osmosis"}, {"key": "D", "text": "Photosynthesis"}], "answer": "D", "decoys": [{"text": "Which process do plants use to turn sugar and oxygen into usable energy, water and carbon dioxide?", "trap": "A"}, {"text": "Which process do plants use to move water across a membrane toward a higher solute concentration?", "trap": "C"}]}, {"id": "q5", "stem": "Which molecule carries the genetic instructions from the nucleus to the ribosome?", "options": [{"key": "A", "text": "Transfer RNA (tRNA)"}, {"key": "B", "text": "Messenger RNA (mRNA)"}, {"key": "C", "text": "DNA polymerase"}, {"key": "D", "text": "ATP"}], "answer": "B", "decoys": [{"text": "Which molecule carries the amino acids to the ribosome during translation?", "trap": "A"}, {"text": "Which molecule copies the genetic instructions in the nucleus during DNA replication?", "trap": "C"}]}]};</script>
+<script src="demo-api.js"></script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CopyTrap — Live Split-Screen Demo</title>
+  <link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+<div style="background:#111827;color:#fff;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center"><span><b>CopyTrap</b> live demo, running only in your browser. Copy a question on the left, paste it on the right.</span><a href="https://github.com/sugplu/copytrap" style="color:#fff;background:#2563eb;padding:6px 12px;border-radius:999px;text-decoration:none;font-weight:600">Free download + code</a><a href="https://dominares.org/" style="color:#cbd5e1">Made by Dominares</a></div>
+
+  <div class="demo-shell">
+    <div id="appbar" data-active="help"></div>
+    <div class="page" style="padding-bottom:0">
+      <div class="page-head" style="margin-bottom:0">
+        <div>
+          <h1>See how it works</h1>
+          <p>Left: what a student sees. Right: an AI chat and what you, the teacher, see.</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="resetDemoBtn" class="btn btn-pill" type="button">Start over</button>
+          <a class="btn btn-primary btn-pill" href="https://github.com/sugplu/copytrap#try-it-in-one-minute">Get the full app</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-steps">
+      <span class="demo-step-pill"><span class="demo-step-num">1</span> Highlight &amp; copy a question on the left</span>
+      <span class="demo-step-pill"><span class="demo-step-num">2</span> Paste into "Ask AI" on the right</span>
+      <span class="demo-step-pill"><span class="demo-step-num">3</span> Pick the AI's answer and watch the teacher view</span>
+    </div>
+
+    <div class="demo-split">
+      <!-- Left: Student Quiz in iframe -->
+      <div class="demo-pane">
+        <div class="card quiz-card">
+          <div class="card-header">
+            <h2 class="card-title">Student View — Canvas-Style Quiz</h2>
+            <span class="badge badge-neutral">Student: Demo Student</span>
+          </div>
+          <iframe
+            id="quizFrame"
+            class="quiz-frame"
+            src="quiz.html?quiz=demo&amp;student=Demo%20Student"
+            title="CopyTrap Student Quiz">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Right: Ask AI + Live Teacher Panel -->
+      <div class="demo-pane">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ask AI (Student Paste Box)</h2>
+            <span id="aiMatchBadge" class="badge badge-neutral">Waiting for paste</span>
+          </div>
+          <div class="card-body">
+            <textarea
+              id="aiInput"
+              class="ai-textarea"
+              placeholder="Paste a copied quiz question here (Cmd+V / Ctrl+V) to see what actually landed on the clipboard and how AI answers it…"></textarea>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;">
+              <span id="aiEngineMeta" class="muted" style="font-size:12px;">Paste automatically asks AI, or click Ask AI.</span>
+              <div style="display:flex;gap:8px;">
+                <button id="clearAiBtn" class="btn" type="button">Clear</button>
+                <button id="askAiBtn" class="btn btn-primary" type="button">Ask AI</button>
+              </div>
+            </div>
+            <div id="aiAnswerBox" class="ai-answer-box" hidden></div>
+          </div>
+        </div>
+
+        <div class="card telemetry-panel">
+          <div class="card-header">
+            <h2 class="card-title">What the teacher sees</h2>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;" class="muted">
+              <span class="live-dot"></span>
+              <span id="telemetryStatus">Polling…</span>
+            </span>
+          </div>
+          <div class="card-body">
+            <div id="demoError" class="error-banner" hidden></div>
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <div class="mini-stat-label">Copies</div>
+                <div class="mini-stat-val" id="statCopies">0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">Characters copied</div>
+                <div class="mini-stat-val" id="statChars">0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">AI trap answers</div>
+                <div class="mini-stat-val" id="statTraps">0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">AI check</div>
+                <div style="margin-top:4px;" id="statRisk"><span class="badge badge-low">Low</span></div>
+              </div>
+            </div>
+
+            <div id="demoTimeline" class="timeline" style="max-height:240px;">
+              <div class="empty-state">No events yet. Copy a question on the left to see it show up here.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+<script>
+    (function () {
+      const QUIZ_ID = "demo";
+      const STUDENT_NAME = "Demo Student";
+
+      const quizFrame = document.getElementById("quizFrame");
+      const resetDemoBtn = document.getElementById("resetDemoBtn");
+      const aiInput = document.getElementById("aiInput");
+      const askAiBtn = document.getElementById("askAiBtn");
+      const clearAiBtn = document.getElementById("clearAiBtn");
+      const aiMatchBadge = document.getElementById("aiMatchBadge");
+      const aiEngineMeta = document.getElementById("aiEngineMeta");
+      const aiAnswerBox = document.getElementById("aiAnswerBox");
+
+      const telemetryStatus = document.getElementById("telemetryStatus");
+      const demoError = document.getElementById("demoError");
+      const statCopies = document.getElementById("statCopies");
+      const statChars = document.getElementById("statChars");
+      const statTraps = document.getElementById("statTraps");
+      const statRisk = document.getElementById("statRisk");
+      const demoTimeline = document.getElementById("demoTimeline");
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatTime(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts < 1e12 ? ts * 1000 : ts); // server sends seconds
+        if (Number.isNaN(d.getTime())) return String(ts);
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      function riskBadgeHtml(risk) {
+        const r = String(risk || "low").toLowerCase();
+        if (r === "high") return '<span class="badge badge-high">High</span>';
+        if (r === "watch") return '<span class="badge badge-watch">Watch</span>';
+        return '<span class="badge badge-low">Low</span>';
+      }
+
+      function renderMatchBadge(matched) {
+        aiMatchBadge.className = "badge";
+        if (matched === "decoy") {
+          aiMatchBadge.classList.add("badge-watch");
+          aiMatchBadge.textContent = "Decoy Matched — AI Fooled";
+        } else if (matched === "real") {
+          aiMatchBadge.classList.add("badge-low");
+          aiMatchBadge.textContent = "Real Question";
+        } else {
+          aiMatchBadge.classList.add("badge-neutral");
+          aiMatchBadge.textContent = "Unmatched";
+        }
+      }
+
+      async function askAi() {
+        const text = aiInput.value.trim();
+        if (!text) {
+          aiAnswerBox.hidden = true;
+          aiMatchBadge.className = "badge badge-neutral";
+          aiMatchBadge.textContent = "Waiting for paste";
+          return;
+        }
+
+        askAiBtn.disabled = true;
+        aiEngineMeta.textContent = "Asking AI…";
+        try {
+          const res = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const matched = data.matched || "none";
+          const engine = data.engine || "simulated";
+
+          renderMatchBadge(matched);
+          aiEngineMeta.textContent = "Engine: " + engine;
+          aiAnswerBox.hidden = false;
+          aiAnswerBox.className = "ai-answer-box" + (matched === "decoy" ? " matched-decoy" : "");
+          aiAnswerBox.innerHTML =
+            '<strong>AI Answer:</strong> ' + esc(data.answer || "No answer returned.") +
+            (matched === "decoy"
+              ? '<div class="muted" style="margin-top:4px;font-size:12px;">The clipboard contained the stealth decoy prompt, so the AI confidently picked a trap option.</div>'
+              : '');
+        } catch (err) {
+          aiEngineMeta.textContent = "Ask AI failed: " + err.message;
+        } finally {
+          askAiBtn.disabled = false;
+        }
+      }
+
+      function renderTelemetry(data) {
+        const students = Array.isArray(data.students) ? data.students : [];
+        const demo = students.find((s) => s.student === STUDENT_NAME) || students[0] || null;
+
+        if (!demo) {
+          statCopies.textContent = "0";
+          statChars.textContent = "0";
+          statTraps.textContent = "0";
+          statRisk.innerHTML = riskBadgeHtml("low");
+          demoTimeline.innerHTML = '<div class="empty-state">No events yet. Copy a question on the left to see it show up here.</div>';
+          return;
+        }
+
+        statCopies.textContent = String(demo.copies ?? 0);
+        statChars.textContent = Number(demo.chars || 0).toLocaleString();
+        statTraps.textContent = String(demo.trapHits ?? 0);
+        statRisk.innerHTML = riskBadgeHtml(demo.risk);
+
+        const events = Array.isArray(demo.events) ? demo.events.slice().reverse() : [];
+        if (events.length === 0) {
+          demoTimeline.innerHTML = '<div class="empty-state">No events logged yet.</div>';
+          return;
+        }
+
+        demoTimeline.innerHTML = events.map((ev) => {
+          const isTrap = Boolean(ev.trap);
+          const typeLabel = String(ev.type || "event").toUpperCase();
+          const qLabel = ev.q ? " · " + ev.q : "";
+          const charsLabel = ev.chars ? " · " + ev.chars + " chars" : "";
+          const detailText = ev.detail ? String(ev.detail) : "";
+          return (
+            '<div class="event-row' + (isTrap ? " is-trap" : "") + '">' +
+              '<div class="event-main">' +
+                '<div>' +
+                  '<strong>' + esc(typeLabel) + '</strong>' +
+                  '<span class="muted">' + esc(qLabel + charsLabel) + '</span> ' +
+                  (isTrap ? '<span class="badge badge-trap">Trap Hit</span>' : '') +
+                '</div>' +
+                (detailText ? '<div class="muted">' + esc(detailText) + '</div>' : '') +
+              '</div>' +
+              '<div class="event-meta">' + esc(formatTime(ev.ts)) + '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function pollSummary() {
+        try {
+          const res = await fetch("/api/summary?quiz=" + encodeURIComponent(QUIZ_ID), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          demoError.hidden = true;
+          telemetryStatus.textContent = "Live · " + new Date().toLocaleTimeString();
+          renderTelemetry(data);
+        } catch (err) {
+          demoError.hidden = false;
+          demoError.textContent = "Waiting for backend (/api/summary): " + err.message;
+          telemetryStatus.textContent = "Disconnected";
+        }
+      }
+
+      async function resetDemo() {
+        resetDemoBtn.disabled = true;
+        try {
+          await fetch("/api/reset?quiz=" + encodeURIComponent(QUIZ_ID), { method: "POST" });
+          aiInput.value = "";
+          aiAnswerBox.hidden = true;
+          aiMatchBadge.className = "badge badge-neutral";
+          aiMatchBadge.textContent = "Waiting for paste";
+          aiEngineMeta.textContent = "Paste automatically asks AI, or click Ask AI.";
+          quizFrame.src = "quiz.html?quiz=demo&student=Demo%20Student&t=" + Date.now();
+          await pollSummary();
+        } catch (err) {
+          demoError.hidden = false;
+          demoError.textContent = "Reset failed: " + err.message;
+        } finally {
+          resetDemoBtn.disabled = false;
+        }
+      }
+
+      aiInput.addEventListener("paste", () => {
+        setTimeout(askAi, 20);
+      });
+
+      askAiBtn.addEventListener("click", askAi);
+
+      clearAiBtn.addEventListener("click", () => {
+        aiInput.value = "";
+        aiAnswerBox.hidden = true;
+        aiMatchBadge.className = "badge badge-neutral";
+        aiMatchBadge.textContent = "Waiting for paste";
+        aiEngineMeta.textContent = "Paste automatically asks AI, or click Ask AI.";
+      });
+
+      resetDemoBtn.addEventListener("click", resetDemo);
+
+      pollSummary();
+      setInterval(pollSummary, 1200);
+    })();
+  </script>
+</body>
+</html>
