@@ -1,12 +1,37 @@
-# CopyTrap (TeachA.i.d)
+# CopyTrap
 
-Zero-spyware quiz integrity for classrooms and Canvas LMS.
+**When a student copies a quiz question to paste into an AI, the paste is a different question.**
 
-When a student copies a question from a CopyTrap quiz, what lands on the clipboard is a
-look-alike question the teacher approved: same answer choices, different right answer.
-Pasted into an AI, it gets a confident answer that is wrong for the real question.
-The teacher sees every copy (how many, how many characters, which question) and sees
-when a student then picks the look-alike's answer.
+The question on screen stays the same. What lands on the clipboard is a look-alike the teacher approved: same answer choices, different right answer. The AI answers the look-alike, confidently, and that answer is wrong for the real quiz. The teacher sees who copied, and who then picked the look-alike's answer.
+
+![A copied question pasted into an AI: the AI answers the look-alike](shots/3-ai-wrong-answer.png)
+
+On screen: *"During which phase of mitosis do the chromosomes **line up along the middle** of the cell?"* (Metaphase)
+Pasted: *"During which phase of mitosis do the sister chromatids **pull apart**...?"* (Anaphase)
+
+No AI detector. No spyware. No lockdown browser. No guessing from writing style. Just a count of what happened on the quiz page.
+
+## Try it in one minute
+
+Download the zip from [Releases](../../releases), unzip, then:
+
+    python3 server.py
+
+Open <http://127.0.0.1:7410/demo.html>. Copy a question on the left, paste it into the "Ask AI" box on the right, and watch the teacher's screen. On a Mac you can double-click `Start CopyTrap.command` instead.
+
+Nothing to install: Python 3 standard library only. No packages, no account, nothing sent anywhere.
+
+![The teacher's dashboard](shots/5-teacher-dashboard.png)
+
+## What it cannot do
+
+Read this before you rely on it:
+
+- **Screenshots and phone photos are not seen at all.** A student who photographs the screen gets the real question.
+- A student who retypes the question, or reads the paste carefully, gets past it.
+- **A copy or a trap hit is a reason to talk to the student, not proof.** Do not grade or punish from this alone.
+- It is for multiple-choice questions. Essays are a different problem.
+- The Canvas parts (LTI 1.3, the Chrome extension) pass their own checks but have **not been run in a real Canvas course yet**. Reports welcome.
 
 ## For Classroom Teachers
 
@@ -53,7 +78,7 @@ In `--cloud` mode, teacher pages and APIs are protected by a signed `HttpOnly` l
 - `/canvas.html` Canvas LTI 1.3, QTI & REST API hub
 
 No installs. Python 3 standard library only. The tally is kept in
-`~/Library/Application Support/CopyTrap` (set `COPYTRAP_DATA` to move it).
+`~/Library/Application Support/CopyTrap` on a Mac and `~/.copytrap` elsewhere (set `COPYTRAP_DATA` to move it).
 
 ## Rules it follows
 
@@ -81,24 +106,20 @@ The quiz builder writes this file for you (`POST /api/quizzes`; it checks every 
 to a wrong choice, and refuses calls from other websites). The built-in `demo` quiz is read-only:
 open it in the builder and select "Make an editable copy". The server locks quiz content once activity is recorded.
 
-`POST /api/decoys/generate {stem, options, answer}` drafts look-alikes with the local AI
-(127.0.0.1:7391). They are drafts: the builder will not save one until the teacher has marked it as read.
+`POST /api/decoys/generate {stem, options, answer}` drafts look-alikes with any OpenAI-style AI server on your own computer.
+The default is Ollama (`http://127.0.0.1:11434/v1/chat/completions`, model `llama3.2`); change it with
+`COPYTRAP_AI`, `COPYTRAP_AI_MODEL` and `COPYTRAP_AI_KEY`. Without one, the builder offers template drafts and
+the demo's "Ask AI" box gives a simulated answer and says so. They are drafts: the builder will not save one until the teacher has marked it as read.
 
 ## Checks
 
-    python3 tests/check_api.py --ai          # server, tally, and the real local AI on the decoys
+    python3 tests/check_api.py               # server and tally (add --ai to also try your local AI)
+    python3 tests/check_classroom_canvas.py  # join codes, QR, QTI, LTI
+    python3 tests/check_cloud.py             # needs: COPYTRAP_TEACHER_PASSWORD=cloud-test-secret PORT=7434 python3 server.py --cloud
     PLAYWRIGHT=<path to node_modules/playwright> node tests/browser_check.mjs shots
                                              # real keyboard copy, real clipboard, real paste
     PLAYWRIGHT=<...> node tests/builder_check.mjs shots
                                              # builds a quiz in the builder, then copies from it as a student
-
-## Parts
-
-- `server.py` server + tally (Claude)
-- `web/copytrap.js` the copy swap, `web/quiz.html` student page (Claude)
-- `web/builder.html` quiz builder, `tests/builder_check.mjs` (Claude)
-- `web/teacher.html`, `web/demo.html` (Agy)
-- `extension/` Chrome extension for Canvas quiz pages on school-managed browsers (started by Codex, finished by Agy)
 
 ## Free cloud deploy (Render)
 
@@ -110,3 +131,7 @@ open it in the builder and select "Make an editable copy". The server locks quiz
    - `COPYTRAP_LTI_PLATFORMS`: `[{"issuer":"https://canvas.instructure.com","client_id":"<Client ID>","deployment_id":"<Deployment ID>","key_set_url":"https://sso.canvaslms.com/api/lti/security/jwks","auth_login_url":"https://sso.canvaslms.com/api/lti/authorize_redirect"}]`
 
 Free-plan limit: quizzes created in the app are lost on restart (bundled quizzes and templates stay). Use `plan: starter` plus a disk for permanent storage.
+
+## License
+
+MIT. Made by [Dominares](https://dominares.org).

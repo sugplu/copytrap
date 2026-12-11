@@ -54,12 +54,13 @@ WEB = os.path.join(HERE, "web")
 WEB_REAL = os.path.realpath(WEB)
 QUIZZES = os.environ.get("COPYTRAP_QUIZZES") or os.path.join(HERE, "quizzes")
 TEMPLATES = os.path.join(HERE, "templates")
-DATA = os.environ.get("COPYTRAP_DATA") or os.path.expanduser("~/Library/Application Support/CopyTrap")
+DATA = os.environ.get("COPYTRAP_DATA") or os.path.expanduser(
+    "~/Library/Application Support/CopyTrap" if sys.platform == "darwin" else "~/.copytrap")
 PORT = int(os.environ.get("PORT") or os.environ.get("COPYTRAP_PORT", "7410"))
 HOST = os.environ.get("COPYTRAP_HOST", "127.0.0.1")
-AI_URL = os.environ.get("COPYTRAP_AI", "http://127.0.0.1:7391/v1/chat/completions")
+AI_URL = os.environ.get("COPYTRAP_AI", "http://127.0.0.1:11434/v1/chat/completions")   # Ollama's default
 AI_KEY = os.environ.get("COPYTRAP_AI_KEY", "")
-AI_MODEL = os.environ.get("COPYTRAP_AI_MODEL", "dominares-ai")
+AI_MODEL = os.environ.get("COPYTRAP_AI_MODEL", "llama3.2")
 EVENT_TYPES = {"copy", "paste", "blur", "focus", "answer", "submit", "open"}
 MAX_BODY = 64 * 1024
 MAX_QUIZ_BODY = 512 * 1024
